@@ -1,9 +1,9 @@
 
-## Benchmarks Thrax vs Solomonoff
+# Benchmarks Thrax vs Solomonoff
 
-###  First: benchmarks with dictionary without CDRewrite
+##  First: benchmarks with dictionary without CDRewrite
 
-#### 1. Solomonoff without dict!() function
+### 1. Solomonoff without dict!() function
 
 Compilation time (including nondeterministic minimisation + checking for ambiguity)
 
@@ -24,7 +24,7 @@ File format:
      ... 6333,1 lines ...
      | 'ok': 'OK'
 
-#### 2. Solomonoff execution time
+### 2. Solomonoff execution time
 
     f O.K.
     Output: OK
@@ -56,7 +56,7 @@ File format:
 
 The initial call took 11 miliseconds, while all subsequent were only 0-2 miliseconds. It might be thanks to java's  JIT compiler. For comparison, using plain java HashMap also takes 0-2 miliseconds.
 
-#### 3. Solomonoff size summary
+### 3. Solomonoff size summary
 
 <table >
 <tbody>
@@ -95,7 +95,7 @@ Therefore the best approach would be to zip regular expressions and then compile
 You may treat it as "domain specific compression algorithm" that takes longer but gives much better results. 
  
 
-#### 4. Solomonoff with dict!() function
+### 4. Solomonoff with dict!() function
 
 All the benchmarks above were made by compiling plain regular expressions. However, it's unfair because Thrax has StringFile function that is optimised for loading dictionaries. Solomonoff also has such function and it's called dict!().
 
@@ -117,7 +117,7 @@ Compilation time:
     All loaded correctly! Total time 817 miliseconds
     Now instead of 2 seconds it takes only 800 milis. The resulting automata are identical whether using dict!() or plain regexes.
 
-#### 5. Solomonoff with stringFile!() function
+### 5. Solomonoff with stringFile!() function
 
     $ java -jar target/solomonoff-1.4-jar-with-dependencies.jar orth_stringsFile.mealy  Parsing took 473 miliseconds  <--- includes minimisation
     Optimising took 0 miliseconds
@@ -131,7 +131,7 @@ While dict!() is parsed directly from source code, stringFile!() is used as foll
 
 so it allows for bypassing the overhead of parser altogether. It reduces time to half a second.
 
-#### 6. Thrax without StringFile[]
+### 6. Thrax without StringFile[]
 
      Parse Failed: memory exhausted
 
@@ -142,19 +142,19 @@ cannot deal with such large files
      ... 6000 lines ...
      | ("ok":"OK");
      
-#### 7. Thrax with StringFile[]
+### 7. Thrax with StringFile[]
 
 Here thrax is much faster and takes only a few miliseconds. 
 
     export f = StringFile['orth.map'];
     
-#### 8. Thrax execution time
+### 8. Thrax execution time
 
 Similar time to Solomonoff. Seems a few miliseconds slower, but it's hard to judge, due to overhead of linux'es time command. Hence I will just assume it's on par with Solomonoff.
 
-### Second: benchmarks with dictionary wrapped in CDRewrite
+## Second: benchmarks with dictionary wrapped in CDRewrite
 
-#### 1. Thrax with StringFile[] + CDRewrtie + Optimize
+### 1. Thrax with StringFile[] + CDRewrtie + Optimize
 
     import 'byte.grm' as bytelib;
     star = Optimize[bytelib.kBytes*];
@@ -174,7 +174,7 @@ Takes 19 minutes
     user    18m59.460s
     sys     0m1.448s
     
-#### 2. Thrax execution time
+### 2. Thrax execution time
 
 Now it works much slower
 
@@ -187,11 +187,11 @@ Now it works much slower
 
 Note that 20 miliseconds seems to be the overhead of time command and startup of thraxrewrite-tester. The remaining 260 miliseconds is the actual execution of transducer.
 
-#### 3. Thrax size
+### 3. Thrax size
 
 The produced `far` file has 27M! Much more than Solomonoff.
 
-#### 4. Solomonoff + Kleene closure (compilation)
+### 4. Solomonoff + Kleene closure (compilation)
 
  The effect of CDRewrite can be achieved in Solomonoff just by wrapping everything in Kleene closure like this:
 
@@ -213,7 +213,7 @@ It takes only 4 seconds to load
     Typechecking took 0 miliseconds
     All loaded correctly! Total time 3957 miliseconds
    
-#### 5. Solomonoff + Kleene closure (execution time)
+### 5. Solomonoff + Kleene closure (execution time)
 
 It takes only 0-1 milisecond to execute
 
@@ -245,20 +245,20 @@ It takes only 0-1 milisecond to execute
      dawfgre zweiunddreißigstelnoten hrth rh Fließkommaberechnungen
     Took 0 miliseconds
 
-#### 6. Solomonoff with stringFile!() + Kleene closure 
+### 6. Solomonoff with stringFile!() + Kleene closure 
 
     f = (stringFile!('orth.map') 2 | '':<0> . 1 )*
 
 Takes only 2 seconds to load and results in identical transucer
 
-#### 7. Solomonoff + Kleene closure (automaton size)
+### 7. Solomonoff + Kleene closure (automaton size)
 
 Glushkov's construction guarantees only as many states as there are input symbols. 
 Minimisation reduces it even further. 
 So the size should be equal to the size of automaton without Kleene closure.
 
 
-#### Solomonoff vs Thrax RAM usage
+### Solomonoff vs Thrax RAM usage
 
 The ram usage estimations are very broad. Generally it's difficult to benchmark 
 RAM usage of Java applications, due to platform-dependent internal representation of
