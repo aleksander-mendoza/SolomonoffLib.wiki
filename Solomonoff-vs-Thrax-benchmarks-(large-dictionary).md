@@ -1,6 +1,4 @@
 
-# Benchmarks Thrax vs Solomonoff
-
 ## First: benchmarks with dictionary without CDRewrite
 
 ### 1. Solomonoff without dict!() function
