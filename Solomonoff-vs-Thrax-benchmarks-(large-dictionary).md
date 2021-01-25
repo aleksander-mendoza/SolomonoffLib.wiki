@@ -3,8 +3,6 @@
 
 ## First: benchmarks with dictionary without CDRewrite
 
-Benchmarks
-
 ### 1. Solomonoff without dict!() function
 
 Compilation time (including nondeterministic minimisation + checking for ambiguity)
