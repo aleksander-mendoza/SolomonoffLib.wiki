@@ -1,15 +1,9 @@
 
 ## Benchmarks Thrax vs Solomonoff
 
-
-
-### First: benchmarks with dictionary without CDRewrite
-
-
+###  First: benchmarks with dictionary without CDRewrite
 
 #### 1. Solomonoff without dict!() function
-
-
 
 Compilation time (including nondeterministic minimisation + checking for ambiguity)
 
