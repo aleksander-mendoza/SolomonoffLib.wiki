@@ -4,7 +4,7 @@ An intuitive presentation can be found in
 
 Theoretical explanation can be found in 
 
- (new verion)
+ (new version)
 
 - Coming soon
 
