@@ -1,5 +1,7 @@
 # Welcome to the SolomonoffLib wiki!
 
+**Note:** Please mind the wiki is still in development
+
 
 **This project focuses on research in the field of automata theory and inductive inference**. While many existing libraries already provide support for general purpose automata and implement various related algorithms, this project takes a slightly different approach. The primary tool for working with the library, is through doman specific language of regular expressions. Most of the things can be done without writing even a single line of Java code. 
 
