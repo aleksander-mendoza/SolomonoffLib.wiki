@@ -1,0 +1,8 @@
+1. [Home](/aleksander-mendoza/SolomonoffLib/wiki/Home)
+2. [Transducers](/aleksander-mendoza/SolomonoffLib/wiki/Transducers)
+3. [Glushkov](/aleksander-mendoza/SolomonoffLib/wiki/Glushkov's-construction)
+4. [Variables](/aleksander-mendoza/SolomonoffLib/wiki/Variables)
+5. [Weights](/aleksander-mendoza/SolomonoffLib/wiki/Weights)
+6. [Java API](/aleksander-mendoza/SolomonoffLib/wiki/Java-API)
+7. [REPL](/aleksander-mendoza/SolomonoffLib/wiki/REPL)
+8. [Kolmogorov](/aleksander-mendoza/SolomonoffLib/wiki/Kolmogorov)
