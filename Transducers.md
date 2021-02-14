@@ -30,3 +30,5 @@ should be read as `4+(-5)`. Similarly here `'a':'b'` should be interpreted as `'
 In arithmetics you could write `-5+4`. In Solomonoff you can exchange the two as `:'b' 'a'` without
 changing meaning.
 
+
+
