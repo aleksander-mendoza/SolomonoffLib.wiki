@@ -27,6 +27,14 @@ You may load source code from any file using
 ```
 > /load path/to/some/file.mealy
 ```
+You can also export any transducer into binary file
+```
+/export x
+```
+and then load it later using 
+```
+x = import!('x.star')
+```
 To see a list of all defined variables type
 ```
 > /ls
