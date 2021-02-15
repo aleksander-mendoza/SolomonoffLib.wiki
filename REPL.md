@@ -1,48 +1,66 @@
 
-Here is [download link](https://drive.google.com/file/d/1irvdvQrwI4p1zL-P9i_yd-GJP6zqX7fJ/view?usp=sharing). Then run
+You can download compiler with REPL console from our [release page](/aleksander-mendoza/SolomonoffLib/releases).
+Run any jar using the following command
 
-    java -jar solomonoff-1.5.jar
+```
+java -jar solomonoff.jar
+```
 
+In REPL you can write Solomonoff code
+```
+> x = 'a':'b'
+```
+or evaluate commands
+```
+> /commandName commandArgs
+```
+To see the list of available commands run
+```
+> /?
+```
+In order to evaluate a transducer type
+```
+> /eval x 'a'
+'b'
+```
+You may load source code from any file using
+```
+> /load path/to/some/file.mealy
+```
+To see a list of all defined variables type
+```
+> /ls
+[Σ, ∅, ε, x, .]
+```
+You cannot redeclare variables so if you want change some transducer
+you wight need to first undeclare it using
+```
+> /unset x
+```
+and then you are free to declare it again
+```
+> x = 'x':'y'
+```
+If you want to remove all variables then you may type
+```
+> /unset_all
+```
+You can lookup size of any transducer using
+```
+> /size x
+```
+You may also lookup its memory consumption using
+```
+> /mem x
+```
+However, this command only works when you have java agent loaded. You can achieve it be running the compiler with the following command
+```
+java -javaagent:solomonoff.jar  -jar solomonoff.jar
+```
+When you hit tab, then REPL console will display autosuggestions. For example, type `/` and press tab, then you should see
+```
+>/
+/?             /eval          /export        /is_det        /ls            /pipes         /run           /unset         /verbose
+/equal         /exit          /exportDOT     /is_func       /load          /mem           /rand_sample   /size          /unset_all     /vis
+```
 
-Wait until you see
-
-    >
-    
-Then you can start using repl and typing code directly. You can also run REPL commands like
- 
-    :eval [function name] [input string]
-    :rand_sample [function name] of_size [size]
-    :rand_sample [function name] of_length [length]
-    :equal [function name 1] [function name 2]
-    :is_det [function name]
-    :load [file path]
-    :ls
-    :mem [function name]
-    :size [function name]
-
-For example this
-
-    >:load path/to/some/file.mealy
-    Success!
-    >:mem f
-    1435
-
-loads source code from file and returns RAM memory consumption of transducer defined under `f`. Note that `:mem` will not work unless you configure java to properly use instrumentation agent like so
-
-     java -javaagent:target/solomonoff-1.5-jar-with-dependencies.jar  -jar target/solomonoff-1.5-jar-with-dependencies.jar
-
-Another example evaluates transducer
-    
-    > mirror = 'reflect ':'<0> [a-z] ' input'
-    Success!
-    >:eval mirror 'reflect k input'
-    'k'
-
-You can also get a full list of commands, along with their descriptions
-
-    >:?
-
-Or you can query help of a single command
-
-    >:?load
-    
