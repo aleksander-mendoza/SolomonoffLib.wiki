@@ -21,6 +21,44 @@ Alternatively you may parse code from file
 ```
 compiler.parse(CharStreams.fromFileName("path/to/file.mealy"));
 ```
+It's possible to parse multiple sources one by one.
+```
+compiler.parse(CharStreams.fromString("x = '1'"));
+compiler.parse(CharStreams.fromString("y = x '2'"));
+compiler.parse(CharStreams.fromString("z = y '3'"));
+```
+In order to run any transducer using the below snippet
+```
+String output = compiler.run("transducerName", "input string");
+```
+You may also use integer sequences instead of plain strings
+```
+IntSeq input = new IntSeq("input string");
+IntSeq output = compiler.run("transducerName", input);
+```
+This feature comes in handy when you want to have a custom 
+mapping between integers and some other objects.
+For example you suppose there is some Java class
+```
+public class C{
+   public C(int integer){
+      // decode the class from integer
+   }
+   int encode(){
+      // encode the class into an integer
+   }
+}
+```
+and then run
+```
+C[] stringOfObjects;
+int[] stringOfInts = new int[stringOfObjects.length];
+for(int i=0;i<stringOfObjects.length;i++)stringOfInts[i] = stringOfObjects[i].encode();
+IntSeq output = compiler.run("transducerName", new IntSeq(stringOfInts));
+C[] outputStringOfObjects = new C[output.size()];
+for(int i=0;i<output.size();i++)outputStringOfObjects[i] = new C(output.at(i));
+```
+
 
 Maven
 
