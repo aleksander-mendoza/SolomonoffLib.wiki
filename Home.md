@@ -4,16 +4,16 @@
 Instead of 
 
 ```
-Pattern regex = Pattern.compile("a");
+Pattern regex = Pattern.compile("e");
 Matcher matcher = regex.matcher("some string here");
-String output = matcher.replaceAll("e","b");
+String output = matcher.replaceAll("X");
 ```
 
 you can write
 
 ```
 ArrayBacked compiler = new ArrayBacked(Config.config()); // initialize the compiler
-compiler.parse(CharStreams.fromString("regex = ('e':'b' 1 | :<0> .)*")); // compile regex
+compiler.parse(CharStreams.fromString("regex = ('e':'X' 1 | :<0> .)*")); // compile regex
 String output = compiler.run("regex","some string here"); // executes the regex on some input
 ```
 
