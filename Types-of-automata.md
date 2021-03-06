@@ -6,6 +6,7 @@ This is the simplest model of automaton. They consist of several states, some of
 Below is an example of such automaton.
 
 ![f7.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f7.svg)
+
 The state with double border is the accepting (also called 'final') state. 
 State 1 has a special incoming transition that seems to be coming out of nowhere. 
 Such states are called initial (Solomonoff only allows for one initial state).
@@ -54,8 +55,10 @@ Such peculiar state is called the 'sink'.
 
 Because the sink state is so useless, it's often easier to omit it altogether. The automaton below is equivalent to
 the previous one
+
 ![f9.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f9.svg)
-except that we omitted the state 0 altogether. As you can see, now some of the states do not cover the entire alphabet with their outgoing transitions. The states 3 and 1 are missing `b`, while state 2 is missing `a`.
+
+except that we omitted the state 0. As you can see, now some of the states do not cover the entire alphabet with their outgoing transitions. The states 3 and 1 are missing `b`, while state 2 is missing `a`.
 
 Automata that cover the alphabet only partially are referred to as 'partial automata'. Notice that this term does not 
 actually depend on the automaton itself, but rather on the alphabet. For example, who's to say the the automaton
@@ -63,6 +66,7 @@ actually depend on the automaton itself, but rather on the alphabet. For example
 ```
 f = parseATT!('0 1 a', '1 0 b', '1   ')
 ```
+
 ![f7.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f7.svg)
 
 isn't partial, because it is missing transitions for `c`? Partiality may change depending on the context of chosen alphabet.
@@ -78,6 +82,7 @@ What happens when we allow any number of transitions, even multiple with the sam
 ```
 nonfunc f = parseATT!('0 1 a', '0 1 b', '1 1 a', '1 0 b', '0 0 a', '1 1 b', '1   ')
 ```
+
 ![f10.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f10.svg)
 
 Notice that now, there might be more than one path that accepts a given input string. For example input `aaa`
@@ -104,6 +109,7 @@ It's possible to enhance automata with output. For example consider
 ```
 f = parseATT!('0 1 a 0 x', '0 2 b 0 y', '1 2 a 0 x', '1 0 b 0 x', '2 2 a 0 x', '2 2 b 0 y', '1   ', '0   ', '2   ')
 ```
+
 ![f11.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f11.svg)
 
 Each transition of automaton is labelled using two components. The first one is the input symbol, while the second one is
@@ -123,8 +129,9 @@ accepting and non-accepting states.
 ```
 f = parseATT!('0 1 a 0 x', '0 2 b 0 y', '1 2 a 0 x', '1 0 b 0 x', '2 2 a 0 x', '2 2 b 0 y', '1   ')
 ```
-![f11.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f12.svg)
 
-This Mealy machines a
+![f12.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f12.svg)
+
+This Mealy machine a
 
 
