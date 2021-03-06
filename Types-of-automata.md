@@ -13,6 +13,7 @@ List of contents:
 - [subsequential finite state transducers](#subsequential-finite-state-transducers)
 - [nondeterministic finite state transducers](#nondeterministic-transducers)
 - [weighted finite state transducers](#weighted-finite-state-transducers)
+- [strongly functional finite state transducers](#strongly-functional-transducers)
 
 ## Finite state acceptors
 
