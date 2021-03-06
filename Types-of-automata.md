@@ -212,6 +212,162 @@ we obtain the following transducer
 
 ## Moore machines
 
+Mealy machines allowed us to extend automata with output. Their approach was based on printing symbols long the transitions.
+Moore machines are similar but they print the output from their states. For example
+
+```
+f = parseATT!('0 1 a', '0 2 b', '1 1 a', '1 0 b', '2 2 a', '2 0 b', '1   0 x', '0   0 y', '2   0 x')
+```
+
+![f15.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f15.svg)
+
+In order to produce such graph you would need to specify `type=moore`
+
+```
+/vis f file:f.svg type=moore view=ranged
+```
+
+The interesting property of Moore machines is the way they print the output. There are two main approaches.
+One is to concatenate the individual symbols together, like it was done for Mealy machines. Solomonoff
+however, goes with the second approach, which is to only print the very last symbol.
+
+```
+/rand_sample f of_length 2
+'':'y'
+'a':'x'
+'b':'x'
+'aa':'x'
+'ab':'y'
+'ba':'x'
+'bb':'y'
+```
+
+It is, however, still possible to achieve the results of the first approach. 
+Every Moore machine can be transformed into an equivalent Mealy machine.
+The only technical detail is that the output for empty string (like `'':'y'`) will be lost.
+This is due to the synchronicity of the two models. 
+
+- Mealy machines print their first output after reading the first input - they are asynchronous
+- Moore machines print their first output before reading the first input - they are synchronous
+
+A mealy machine obtained by conversion from Moore machine would look as follows
+
+```
+f = parseATT!('0 1 a 0 x', '0 2 b 0 x', '1 1 a 0 x', '1 0 b 0 y', '2 2 a 0 x', '2 0 b 0 y', '0   ','1   ','2   ')
+```
+
+![f16.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f16.svg)
+
+Notice that the initial output `y` of state 2 is effectively lost.
+
+```
+/rand_sample f of_length 2
+'':''
+'a':'x'
+'b':'x'
+'aa':'xx'
+'ab':'xy'
+'ba':'xx'
+'bb':'xy'
+```
+
+Again, just like in case of Mealy machines, the original definition of Moore machines required them to be prefix-closed
+but Solomonoff allows the user to specify any accepting states to their liking.
+
+## Subsequential finite state transducers
+
+The two approaches of both Mealy and Moore machines could be combined. We might define a machine that prints 
+output long transitions as well as from its states. This is what's called a subsequential transducer.
+
+```
+f = parseATT!('0 1 a 0 x', '0 2 b 0 xx', '1 1 a 0 ', '1 0 b 0 x', '2 2 a 0 y', '2 0 b 0 yy', '1   0', '0   0 y', '2   0 x')
+```
+
+![f17.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f17.svg)
+
+In order to produce such a graph, you need to specify `type=subfst`.
+
+The way subsequential machiens work is by concatenating all the outputs produced along the edges and then at the very end
+adding the state output right before accepting. The state outputs produced by previous states are not accumulated
+or retained in any way, so they do not affect the output of latter states. Below are a few examples.
+
+```
+/rand_sample f of_length 2
+'':'y'
+'a':'x'
+'b':'xxx'
+'aa':'x'
+'ab':'xxy'
+'ba':'xxyx'
+'bb':'xxyyy'
+``` 
+
+Subsequential transducers are not required to be prefix-closed. In fact here is an example
+of one that has non-accepting states
+
+```
+f = parseATT!('0 1 a 0 x', '0 2 b 0 xx', '1 1 a 0 ', '1 0 b 0 x', '2 2 a 0 y', '2 0 b 0 yy', '0   0 y')
+```
+
+![f18.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f18.svg)
+
+A very interesting property of those transducers is that every non-accepting state is just a special case of
+accepting state with a very particular kind of subsequential output.
+
+```
+f = parseATT!('0 1 a 0 x', '0 2 b 0 xx', '1 1 a 0 ', '1 0 b 0 x', '2 2 a 0 y', '2 0 b 0 yy', '1   0 ∅', '0   0 y', '2   0 ∅')
+```
+
+![f19.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f19.svg)
+
+```
+/rand_sample f of_length 2
+'':'y'
+'a':'x'∅
+'b':'xx'∅
+'aa':'x'∅
+'ab':'xxy'
+'ba':'xxy'∅
+'bb':'xxyyy'
+```
+
+The empty set ∅ symbol has a special property. Notice that the output `'ba':'xxy'∅`
+has been obtained as a result of concatenation `'xx'`+`'y'`+`∅`. However, concatenating anything
+with the empty set produces just another empty set.
+```
+'xx'+'y'='xxy'
+'xxy'+∅=∅
+```
+It works the same way as 0 would work with multiplication
+```
+2*3*0=0
+```
+Analogically concatenation of the empty string with any other string does not change the output
+```
+'xx'+''='xx'
+```
+The empty string `''` works just like 1 would work with multiplication
+```
+2*1=2
+```
+The concatenation together with some alphabet and the empty set ∅ forms the fundamental building blocks of the so called Kleene algebra (the details of Kleene algebra are out of scope of this introductory material).
+However, what's important and beautiful is that any automaton is a special case of subsequential transducer. 
+The accepting states of finite state acceptors print `''`, while the non-accepting ones print `∅`.
+
+You can especially see it if, again, you take the very first example
+
+```
+f = parseATT!('0 1 a', '0 2 b', '1 1 a', '1 0 b', '2 2 a', '2 0 b', '1   ')
+``` 
+
+and instead of using `type=fsa` we put `type=subfst`
+
+```
+/vis f file:f.svg type=subfst view=ranged
+```
+
+![f20.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f20.svg)
+
 
 
 
