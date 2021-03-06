@@ -1,5 +1,19 @@
 This introduction is meant to be beginner-friendly. Users who already know basics of automata theory (or who prefer more math-heavy explanations) might want to read [Multitape automata and finite state transducers with lexicographic weights](https://arxiv.org/abs/2007.12940)
 
+List of contents:
+
+- [finite state acceptors](#finite-state-acceptors)
+- [partial finite state acceptors](#partial-finite-state-acceptors)
+- [nondeterministic finite state acceptors](#nondeterministic-finite-state-acceptors)
+- [unambiguous nondeterministic finite state acceptors](#unambiguous-nondeterministic-finite-state-acceptors)
+- [prefix closed finite state acceptors](#prefix-closed-finite-state-acceptors)
+- [Mealy machines](#mealy-machines)
+- [finite state transducers](#finite-state-transducers)
+- [Moore machines](#moore-machines)
+- [subsequential finite state transducers](#subsequential-finite-state-transducers)
+- [nondeterministic finite state transducers](#nondeterministic-transducers)
+- [weighted finite state transducers](#weighted-finite-state-transducers)
+
 ## Finite state acceptors
 
 This is the simplest model of automaton. They consist of several states, some of which may be accepting.
@@ -403,7 +417,7 @@ weighted automata but you should just know that neither of the two examples abov
 If Solomonoff detects an automaton that violates strong functionality, it will throw exception. To prevent this default behaviour
 the user must explicitly annotate the transducer with `nonfunc` keyword.
 
-## Weighted finite state transducer
+## Weighted finite state transducers
 
 Very often, when working with transducer regular expressions ambiguities may arise at every corner. For example consider
 
@@ -456,16 +470,21 @@ To create similar gifs yourself, use the following command
 /vis f file:f.gif type=wfst view=ranged input=ab
 ```
 
-Let's run another experiment and see what happens when the otehr transition has higher state
+Let's run another experiment and see what happens when the other transition has higher state
 ```
 f = parseATT!('0 1 a 0 x', '0 2 a 0 y', '1 3 b 2', '2 3 b 1', '3   ')
 ```
 
 ![f25.gif](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f25.gif)
 
+The conflicts may also arise when two states simultaneously accept with different outputs.
+In order to resolve such ambiguities, each state itself also has weight. Whenever two states accept
+simultaneously, only the one with highest weight "wins".
+
 This is the essence of lexicographic weights. At any time step of computation different states "carry" different outputs.
-From time to time a conflict may arise when two "currently active" state attempt to jointly transition into a new common state.
-Then transition with higher weight "wins" and their output prevails.
+From time to time a conflict may arise when two "currently active" state attempt to jointly transition into a new common state
+(or both accept at once).
+Then transition (or accepting state) with higher weight "wins" and its output prevails.
 
 If you want to investigate
 what output is associate to which state at different time steps you can either create an animated gif or you can take a single
@@ -474,7 +493,6 @@ snapshot for a particular input like follows
 ```
 /vis f file:f.svg type=wfst view=ranged input=a
 ```
-
 
 Last but not least, note that every automaton could be seen as a special case of weighted automaton with all weights being set to some
 neutral values. You can especially see it if, you take the very first example. 
@@ -492,3 +510,12 @@ and instead of using `type=fsa` we put `type=wfsa`
 ![f26.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f26.svg)
 
 In fact, any type could be prefixed with `w`, like `wfst`, `wsubfst`, `wmoore` and so on.
+
+### Strongly functional transducers
+
+Weighted automata allow us to prioritise certain transitions over the other but if two transitions come to the same
+state and both have the same weight then ambiguity may still arise. We need to ensure that no conflict could ever arise
+in a situation where the weights are equal. A transducer in which all conflicting transitions have distinct weights
+is said to be strongly functional. In other words, all ambiguities are always resolved.
+
+Solomonoff always checks strong functionality of all automata. 
