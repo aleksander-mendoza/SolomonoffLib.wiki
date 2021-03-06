@@ -72,3 +72,11 @@ When you hit tab, then REPL console will display autosuggestions. For example, t
 /equal         /exit          /exportDOT     /is_func       /load          /mem           /rand_sample   /size          /unset_all     /vis
 ```
 
+
+### AT&T format
+
+### Random samples
+
+### Visualisation
+
+
