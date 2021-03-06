@@ -448,7 +448,7 @@ moment there is at most one output associated with every state and no two distin
 Weights allow us to prioritise certain transitions over the other. Therefore whenever two states both transition to the same
 third state, only the one transitioning over larger weight "wins". This is best illustrated with the following gif
 
-![f24.gif](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f24.png)
+![f24.gif](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f24.gif)
 
 To create similar gifs yourself, use the following command
 
@@ -461,7 +461,7 @@ Let's run another experiment and see what happens when the otehr transition has 
 f = parseATT!('0 1 a 0 x', '0 2 a 0 y', '1 3 b 2', '2 3 b 1', '3   ')
 ```
 
-![f25.gif](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f25.png)
+![f25.gif](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f25.gif)
 
 This is the essence of lexicographic weights. At any time step of computation different states "carry" different outputs.
 From time to time a conflict may arise when two "currently active" state attempt to jointly transition into a new common state.
@@ -489,6 +489,6 @@ and instead of using `type=fsa` we put `type=wfsa`
 /vis f file:f.svg type=wfsa view=ranged
 ```
 
-![f26.gif](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f26.png)
+![f26.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f26.svg)
 
 In fact, any type could be prefixed with `w`, like `wfst`, `wsubfst`, `wmoore` and so on.
