@@ -2,7 +2,7 @@
 
 Glushkov's construction is the core of this compiler. It's an algorithm for assembling automata from regular expressions.
 
-An intuitive presentation can be found in the following papers (which are still work in progress)
+A rigorous presentation can be found in the following papers (which are still work in progress)
 
 - (easier and more intuitive version) [history_and_justification.pdf](/aleksander-mendoza/SolomonoffLib/blob/master/docs/history_and_justification.pdf)
 
@@ -31,6 +31,11 @@ Alternatively you may also print the DOT format directly to the console
 ```
 /vis f stdout
 ```
+A very handy command is the
+```
+/unset f
+```
+which allows you to erase and later redefine the automaton.
 
 ### Walkthrough
 
@@ -40,6 +45,38 @@ An expression like this one
 f = 'a'
 ```
 will result in a very simple automaton
+
+![f1.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f1.svg)
+
+Solomonoff uses a very efficient data structure to store intermediate results of compilation.
+Each automaton is represented in form of singly-linked graph enhanced with partial edges.
+A partial edge is not required to have source or target. Every state can have multiple incoming partial edges.
+For example the automaton below has 3, one for each symbol in the range
+
+```
+f = [abc]
+```
+
+![f27.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f27.svg)
+
+Every state may have at most one outgoing partial edge. This edge directly represent the subsequential output
+of the state. For example
+
+```
+f = [abc]:'x'
+```
+
+![f28.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f28.svg)
+
+Here the output `:'x'` represents an outgoing transition that has no target state.
+
+The partial incoming transitions have input labels, whereas partial outgoing transitions do not.
+Both kinds of partial transition may have weights and outputs.
+
+
+
+
+
 
 
 
