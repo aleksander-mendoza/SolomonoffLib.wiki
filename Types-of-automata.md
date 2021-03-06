@@ -89,8 +89,18 @@ Notice that now, there might be more than one path that accepts a given input st
 might be accepted as path `0->1->2->2` or `0->1->1->2` or even `0->2->2->2`. Moreover, the automaton might be 
 in multiple states simultaneously. For example after reading `a` it is in both states 0 and 1.
 
-Remember that in order for a string to be accepted, it's enough that there *exists at least one* accepting path.
-For example the path `0->1->1->1` also reads input `aaa` but it does not lead to accepting state. 
+## Unambiguous nondeterministic finite state acceptors
+
+There is one very important property of nondeterministic finite state acceptors.
+In order for a string to be accepted, it's enough that there *exists at least one* accepting path.
+In the previous example, the path `0->1->1->1` also reads input `aaa` but it does not lead to accepting state. 
+
+The characteristic feature of nondeterminism is that there might be more than one path accepting the same
+input string. In certain scenarios such property might be undesirable. For this reason mathematicians
+have introduced a special case, called  'unambiguous automata'. They are defined as
+nondeterministic automata such that for every input string, there *exists at most one* accepting path.
+
+This definition will be important later when we introduce functional transducers. 
 
 ## Prefix-closed finite state acceptors
 
@@ -132,6 +142,76 @@ f = parseATT!('0 1 a 0 x', '0 2 b 0 y', '1 2 a 0 x', '1 0 b 0 x', '2 2 a 0 x', '
 
 ![f12.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f12.svg)
 
-This Mealy machine a
+You can visualise Mealy machines yourself by using this command
+```
+/vis f file:f.svg type=fst view=ranged
+```
+(note that instead of `type=fsa`, you need to specify `type=fst`)
+You can see what strings are accepted and what outputs are generated along the way
+
+```
+/rand_sample f of_size 10
+'aba':'xxx'
+'bba':'yyx'
+'aaaa':'xxxx'
+'aaba':'xxxx'
+'abaa':'xxxx'
+'baba':'yyyx'
+'aaaaa':'xxxxx'
+'aabaa':'xxxxx'
+'abaaa':'xxxxx'
+'babaa':'yyyxx'
+'aaaaaa':'xxxxxx'
+'aaabaa':'xxxxxx'
+'abaaaa':'xxxxxx'
+```
+
+## Finite state transducers
+
+Typically, Mealy machines print exactly one output symbol per transition. This limitation can be lifted.
+If we allow for transitions that print strings of arbitrary length then we obtain finite state transducers.
+
+```
+f = parseATT!('0 1 a 0 ', '0 2 b 0 yx', '1 1 a 0 xxx', '1 0 b 0 yx', '2 2 a 0 ', '2 0 b 0 ', '1   ')
+```
+
+![f13.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f13.svg)
+
+Here are a few examples of accepted inputs and their respective outputs
+
+```
+/rand_sample f of_size 10
+'aaa':'xxxxxx'
+'aba':'yx'
+'bba':'yx'
+'aaaa':'xxxxxxxxx'
+'abaa':'yxxxx'
+'bbaa':'yxxxx'
+'aabaa':'xxxyxxxx'
+'aaaaba':'xxxxxxxxxyx'
+'aababaa':'xxxyxyxxxx'
+'aababaaa':'xxxyxyxxxxxxx'
+```
+
+Interestingly, every finite state acceptor could be seen as a special case of finite state transducer, that just so happens to print empty
+strings along every transition. If we take the very first example
+
+```
+f = parseATT!('0 1 a', '0 2 b', '1 1 a', '1 0 b', '2 2 a', '2 0 b', '1   ')
+``` 
+
+and instead of using `type=fsa` we put `type=fst`
+
+```
+/vis f file:f.svg type=fsa view=ranged
+```
+
+we obtain the following transducer
+
+![f14.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f14.svg)
+
+## Moore machines
+
+
 
 
