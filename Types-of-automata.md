@@ -369,5 +369,64 @@ and instead of using `type=fsa` we put `type=subfst`
 ![f20.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f20.svg)
 
 
+## Nondeterministic transducers
+
+Just like finite state acceptors can be nondeterministic, the exact same extensions could be made for transducers.
+
+A transducer that has exactly one transition per symbol per state is deterministic. Those that have at most one are partial.
+That that have any arbitrary number of transitions are nondeterministic. If in addition there is at most one 
+accepting path per input string, then the transducer is unambiguous. 
+
+There a certain property that nondeterministic transducer have, which plain acceptors don't. If there are multiple
+accepting paths for the same input string, then each of those paths could potentially produce a different output.
+If we assume that the nondeterministic transducer always produces the same output (or no output at all) no matter which accepting path
+is take, then the transducer is said to be functional. For example
+
+```
+nonfunc f = :'x' 'a'|:'y' 'a'
+```
+
+![f21.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f21.svg)
+
+is an ambiguous non-functional transducer (there are two accepting paths for `a` and they produce different outputs), whereas this one
+
+```
+nonfunc f = :'x' 'a'|:'x' 'a'
+```
+
+![f22.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f22.svg)
+
+is ambiguous functional transducer (there are two accepting paths for `a` and they all produce the same output)
+
+Solomonoff by default requires all transducer to be strongly functional. Strong functionality will be explained after introducing
+weighted automata but you should just know that neither of the two examples above is strongly functional. 
+If Solomonoff detects an automaton that violates strong functionality, it will throw exception. To prevent this default behaviour
+the user must explicitly annotate the transducer with `nonfunc` keyword.
+
+## Weighted finite state transducer
+
+Very often, when working with transducer regular expressions ambiguities arise at every corner. For example consider
+
+```
+f = ('a':'a'|'b':'b'|'aba':'x')*
+```
+
+The intent of a potential user might be to rewrite every occurrence of `aba` as `x` and leave the rest of string intact.
+The above expression would unfortunately fail to compile because it's not functional.  
 
 
+
+Note that every automaton could be seen as a special case of weighted automaton with all weights being set to some
+neutral values. You can especially see it if, you take the very first example
+
+```
+f = parseATT!('0 1 a', '0 2 b', '1 1 a', '1 0 b', '2 2 a', '2 0 b', '1   ')
+``` 
+
+and instead of using `type=fsa` we put `type=wfsa`
+
+```
+/vis f file:f.svg type=wfsa view=ranged
+```
+
+In fact, any type could be prefixed with `w`, like `wfst`, `wsubfst`, `wmoore` and so on.
