@@ -405,19 +405,79 @@ the user must explicitly annotate the transducer with `nonfunc` keyword.
 
 ## Weighted finite state transducer
 
-Very often, when working with transducer regular expressions ambiguities arise at every corner. For example consider
+Very often, when working with transducer regular expressions ambiguities may arise at every corner. For example consider
 
 ```
 f = ('a':'a'|'b':'b'|'aba':'x')*
 ```
 
 The intent of a potential user might be to rewrite every occurrence of `aba` as `x` and leave the rest of string intact.
-The above expression would unfortunately fail to compile because it's not functional.  
+The above expression would unfortunately fail to compile because it's not functional. The string `aba` could be rewritten as
+`x` but there is also an alternative accepting path that produces output `aba`. Wouldn't it be great if we could just 
+tell the compiler which path takes precedence over the other? This is exactly what lexicographic weighs are for.
+
+By writing the following code
+```
+f = ('a':'a'|'b':'b'|'aba':'x' 1)*
+```
+we assign higher weight `1` to the path going through `'aba':'x'`, while the two remaining alternatives have weight `0` by default.
+```
+/eval f 'aba'
+'x'
+```
+If we assigned higher weight to the other alternatives then we would obtain different output
+```
+f = ('a':'a'|'b':'b'|'aba':'x' -1)*
+/eval f 'aba'
+'aba'
+```
+
+To understand how it works in detail it's necessary to look at the structure of automaton. Consider the following example 
+
+```
+f = parseATT!('0 1 a 0 x', '0 2 a 0 y', '1 3 b 1', '2 3 b 2', '3   ')
+```
+
+![f23.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f23.svg)
+
+There are two paths accepting `ab`. One of them prints `x` and the other `y`. After reading `a` the
+automaton enters both states 2 and 3 simultaneously. When the subsequent input symbol in read both of those
+states transition to state 1. At this point in a typical nondeterministic automaton, the two outputs would coexist
+at state 1 and would both be printed every time the automaton accepts. A functional transducer guarantees that at any
+moment there is at most one output associated with every state and no two distinct outputs coexist at the same state.
+Weights allow us to prioritise certain transitions over the other. Therefore whenever two states both transition to the same
+third state, only the one transitioning over larger weight "wins". This is best illustrated with the following gif
+
+![f24.gif](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f24.png)
+
+To create similar gifs yourself, use the following command
+
+```
+/vis f file:f.gif type=wfst view=ranged input=ab
+```
+
+Let's run another experiment and see what happens when the otehr transition has higher state
+```
+f = parseATT!('0 1 a 0 x', '0 2 a 0 y', '1 3 b 2', '2 3 b 1', '3   ')
+```
+
+![f25.gif](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f25.png)
+
+This is the essence of lexicographic weights. At any time step of computation different states "carry" different outputs.
+From time to time a conflict may arise when two "currently active" state attempt to jointly transition into a new common state.
+Then transition with higher weight "wins" and their output prevails.
+
+If you want to investigate
+what output is associate to which state at different time steps you can either create an animated gif or you can take a single
+snapshot for a particular input like follows
+
+```
+/vis f file:f.svg type=wfst view=ranged input=a
+```
 
 
-
-Note that every automaton could be seen as a special case of weighted automaton with all weights being set to some
-neutral values. You can especially see it if, you take the very first example
+Last but not least, note that every automaton could be seen as a special case of weighted automaton with all weights being set to some
+neutral values. You can especially see it if, you take the very first example. 
 
 ```
 f = parseATT!('0 1 a', '0 2 b', '1 1 a', '1 0 b', '2 2 a', '2 0 b', '1   ')
@@ -428,5 +488,7 @@ and instead of using `type=fsa` we put `type=wfsa`
 ```
 /vis f file:f.svg type=wfsa view=ranged
 ```
+
+![f26.gif](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f26.png)
 
 In fact, any type could be prefixed with `w`, like `wfst`, `wsubfst`, `wmoore` and so on.
