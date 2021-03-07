@@ -2,7 +2,6 @@
 2. [Transducers](/aleksander-mendoza/SolomonoffLib/wiki/Transducers)
 3. [Types of automata](/aleksander-mendoza/SolomonoffLib/wiki/Types-of-automata)
 4. [Glushkov](/aleksander-mendoza/SolomonoffLib/wiki/Glushkov's-construction)
-4. [Variables](/aleksander-mendoza/SolomonoffLib/wiki/Variables)
 4. [Linear logic and copy semantics](/aleksander-mendoza/SolomonoffLib/wiki/Linear-logic-and-copy-semantics)
 5. [Reflection](/aleksander-mendoza/SolomonoffLib/wiki/Reflections)
 5. [Type system](/aleksander-mendoza/SolomonoffLib/wiki/Type-system)
