@@ -1,34 +1,174 @@
+### What are types?
 
-The symbol `<:` stands for ordering on types. For instance in Java you have `ArrayList<X> <: List<X> <: Collection<X> <: Object`. It is a characterisitc feature of polymorphic type systems. In set-theoretic view one could see it as one type being a subset of another. Hence alternative notation allowed in Solomonoff is
+In Solomonoff all regular expressions are typed. What does that mean? 
 
-    function1 ⊂ binary_alphabet* && binary_alphabet*
+A type is essentially not much more than a set containing all of its inhabitants (members/elements).
+For instance `int` is a type and values `0`, `1`, `2`... are its inhabitants. 
+The notation
+```
+int x = 4;
+```
+is in a sense equivalent to the mathematical notation
+```
+4 ∈ ℕ
+```
+Similarly a struct like
+```
+struct X{
+  int x;
+  int y;  
+};
+```
+is a type of pairs. The assignment
+```
+struct X = {3,4};
+```
+was inspired by mathematical notion of pairs
+```
+(3,4) ∈ ℕ⨯ℕ
+```
+In this sense the type `X` and the set of pairs `ℕ⨯ℕ` are logically the same entity.
 
-The symbol `&&` represents pairs. It's analogical to set-theoritic Cartesian product. Hence alternative notation is allowed here as well
+Similarly the union
+```
+union Y{
+   A a;
+   B b;
+}
+```
+was inspired by mathematical union `Y = A ∪ B`. 
+An element of `Y` could either be some element of `A`
+```
+A a = ...;
+Y y;
+y.a = a;
+```
+or it could be some element of `B`
+```
+B b = ...;
+Y y;
+y.b = b;
+```
 
-    function1 ⊂ binary_alphabet* ⨯ binary_alphabet*
+
+### Regular expressions as types
+
+A regular expression is nothing more than a set of strings (also called a 'formal language') that belong to it.
+For example `[0-9]+` is a set of strings such that `0`, `1`, `2`... are its elements (they are 'matched' by the expression).
+
+The notation
+```
+"134".matches("[0-9]+")
+```
+is equivalent to writing
+```
+134 ∈ {0,1,2,...,9}+
+```
+
+The concatenation `[0-9][a-z]` is equivalent to set
+```
+{ ab : a ∈ {0,...,9} and b ∈ {a,...,z} }
+```
+The union `[0-9]|[a-z]` is equivalent to the set
+```
+{ x : x ∈ {0,...,9} or x ∈ {a,...,z} }
+```
+
+The following are all correlated with each other
+
+ - regular operations of concatenation `∙` and union `|` 
+ - set-theoretic operations of product `⨯` and sum `∪`
+ - programming structures of `struct` and `union` found in C (or `struct` and `enum` in Rust; or `class` and `implements` in Java).
+ - logical connectives of conjunction `∧` (logical 'and') and disjunction `∨` (logical 'or') 
+
+### Polymorphism
+
+It's hard to argue that any inhabitant of `int` is also and inhabitant of `float` but not every `float` is and `int`.
+This could be expressed as `ℕ ⊂ ℝ`. 
+
+In cases like
+```
+class X extends Y {...}
+```
+every member of `X` is also a member of `Y`. This is often denoted as `X <: Y`.
+
+Every string matched by `[a-c]` is also matched by `[a-z]`. 
+
+This phenomenon is called polymorphism or more precisely subtyping. The regular expressions are a perfect example of
+language with subtyping. The following are all correlated:
+
+- Every regular expression is a subset of `.*`
+- every class is a subclass of `Object` in Java
+- every set is a subset of the universal set 𝒰 in set theory
+- every type is a subtype of the top type ⊤ in type theory
+
+Analogically 
+
+- every regular expression is a superset of empty range `[]`
+- every class is a superclass of `Void`
+- every set is a superset of empty set ∅
+- every type is a supertype of the bottom type ⊥
+
+The subtyping relation `<:` corresponds to logical connective of implication → (logical if-then). For example in Java
+*if* `v` if of type `Void` *then* it's valid to assign
+```
+Void v;
+AnyClass c = (AnyClass) v;
+```
+*If* `x` is matched by `[]` *then* `x` will also be matched by `any other expression`.
+
+### Polymorphic variance
+
+`ArrayList<X> <: List<X> <: Collection<X> <: Object`
+
+### Types in Solomonoff
+
+In Solomnoff the symbol `<:` stands for ordering on types. 
+
+```
+function1 <: binary_alphabet*
+```
+
+Also an alternative pretty notation is allowed as well
+
+```
+function1 ⊂ binary_alphabet* 
+```
+
+Every regular expression defines a set of accepted strings. For example `'a'` defines the singleton set `{'a'}`. 
+Similarly `'a'|'b'` is two-element set `{'a','b'}`, `'a'*` is an infinite set `{'','a','aa',...}` and so on.
+The string `'01010101'` is an element of set `[0-1]*`. Every string is an element of `.*`.
+
+The dot `.` stands for all possible symbols in range between `0` (exclusive) and `Integer.MAX_VALUE=2147483647` (inclusive). The zero symbol `\0` is not considered to be a "possible" symbol (it will have a special meaning later).
+
+```
+function3 = .* : 'ala' //rewrite anything to 'ala'
+```
     
-For example, the string `'a'` is an elements of formal language `{'a'}`, but writing those braces is cumbersome. The string `'01010101'` is an element of set `[0-1]*`. Moreover every string is an element of `.*`.
-
-The dot `.` stands for all possible symbols (except for `\0` which is not considered to be
-a "possible" symbol). 
-
-    function3 = .* : 'ala' //rewrite anything to 'ala'
-    
-Hence `.` is the alphabet ∑ and `\0` is assumed to be "some symbol outside of alphabet". In fact you can write `Σ` instead of `.`. They are both synonymous.
+In theory of formal languages the symbol `Σ` is conventionally used to denote the alphabet. In Solomonoff both `.` and `Σ` are considered to be equivalent
 
     function3 = Σ* : 'ala' //rewrite anything to 'ala'
 
-The type `.*` is the top type. Every string belongs to it. Conversely
-there is also the bottom type, denoted with `#`. No string belongs to `#` (not even `\0`).
-Notice that strings containing `\0` live completely outside of this type hierarchy.   
+While `.*` can be used to match anything, the empty range `[]` matches exactly nothing.
+```
+i_match_nothing = []
+```
+This exactly corresponds to `∅` in set theory. Solomonoff treats both equally
+
+```
+i_match_nothing = ∅
+```
+By default all functions are assigned the top type `Σ* ⨯ Σ*`
+```
+function2 = 'this function has no type, hence it defaults to Σ* ⨯ Σ*'
+```
+
+function3 = .* : 'ala'
+function3 <: .* && .*  // type of function3
     
-    function2 = 'this function has no type, hence it defaults to Σ* ⨯ Σ*'
-    
-    function3 = .* : 'ala'
-    function3 <: .* && .*  // type of function3
-    
-    function4 = . : 'test'
-    function4 <: [a-z] && .* // type of function4
+function4 = . : 'test'
+function4 <: [a-z] && .* // type of function4
+```
      
  It's possible to assign multiple types to a single function 
  (hence you can observe that the type system is polymorphic).
@@ -42,8 +182,17 @@ Notice that strings containing `\0` live completely outside of this type hierarc
     multiple_types <: [b-x][b-x][b-x] && ''
     
     //There exists a lattice of types. 
-    
-It's worth poining out that finite state automata (or more precisely finite state acceptors) are just a special case of transducers, that just happen to never return any output. Therefore a syntactic shugar is supported
+
+### Transducer types
+
+
+The symbol `&&` represents pairs. It's analogical to set-theoritic Cartesian product `⨯`. Hence alternative notation is allowed here as well
+
+```
+function1 ⊂ binary_alphabet* ⨯ binary_alphabet*
+```
+
+It's worth pointing out that finite state automata (or more precisely finite state acceptors) are just a special case of transducers, that just happen to never return any output. Therefore a syntactic sugar is supported
 
     acceptor = 'i never return output'
     acceptor <: ([a-z]|' ')* 
