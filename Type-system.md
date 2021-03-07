@@ -2,7 +2,7 @@
 
 In Solomonoff all regular expressions are typed. What does that mean? 
 
-A type is essentially not much more than a set containing all of its inhabitants (members/elements).
+A type is essentially not much more than a set containing all of its inhabitants (also called members or elements).
 For instance `int` is a type and values `0`, `1`, `2`... are its inhabitants. 
 The notation
 ```
@@ -19,7 +19,7 @@ struct X{
   int y;  
 };
 ```
-is a type of pairs. The assignment
+is a type of pairs `X=ℕ⨯ℕ`. The assignment
 ```
 struct X = {3,4};
 ```
@@ -117,73 +117,133 @@ AnyClass c = (AnyClass) v;
 ```
 *If* `x` is matched by `[]` *then* `x` will also be matched by `any other expression`.
 
-### Polymorphic variance
-
-`ArrayList<X> <: List<X> <: Collection<X> <: Object`
+  
 
 ### Types in Solomonoff
 
-In Solomnoff the symbol `<:` stands for ordering on types. 
+Every regular expression defines some formal language (set of strings). In Solomonoff the formal languages are treated as types. For example `[a-z]` defines the type `{a,b,...,z}`. When you write expression you always define them in form of equality
 
 ```
-function1 <: binary_alphabet*
+f = [a-z]
 ```
-
-Also an alternative pretty notation is allowed as well
+This means that the set `f` is equal to the set `{a,b,...,z}`. Apart from defining equality you may also specify ordering relation `<:`.
 
 ```
-function1 ⊂ binary_alphabet* 
+f <: [a-z]*
 ```
+Here the set `f={a,...,z}` is a subset of `{a,aa,ab,b,ba,c...}`. Solomonoff will always check all such inequalities and raise errors if
+any of them is violated. This feature is handy for asserting that a complex regular expression preserves some more general structure, like
+following a specific alphabet.
 
-Every regular expression defines a set of accepted strings. For example `'a'` defines the singleton set `{'a'}`. 
-Similarly `'a'|'b'` is two-element set `{'a','b'}`, `'a'*` is an infinite set `{'','a','aa',...}` and so on.
-The string `'01010101'` is an element of set `[0-1]*`. Every string is an element of `.*`.
+```
+function1 ⊂ alphabet* 
+```
+Notice that the symbol `⊂` can be used as a prettier synonym for `<:`.
 
+Solomonoff has its own top and bottom types (universal and empty set). Every string is matched by `.*`. Hence `.*` is the universal set.
 The dot `.` stands for all possible symbols in range between `0` (exclusive) and `Integer.MAX_VALUE=2147483647` (inclusive). The zero symbol `\0` is not considered to be a "possible" symbol (it will have a special meaning later).
-
 ```
-function3 = .* : 'ala' //rewrite anything to 'ala'
+f ⊂ .*  //always holds true
 ```
     
-In theory of formal languages the symbol `Σ` is conventionally used to denote the alphabet. In Solomonoff both `.` and `Σ` are considered to be equivalent
-
-    function3 = Σ* : 'ala' //rewrite anything to 'ala'
-
+In theory of formal languages the symbol `Σ` is conventionally used to denote the alphabet. In Solomonoff both `.` and `Σ` are considered to be synonyms
+```
+f ⊂ Σ*  //always holds true
+```
 While `.*` can be used to match anything, the empty range `[]` matches exactly nothing.
 ```
-i_match_nothing = []
+f = []
+f <: anything // always holds true
 ```
-This exactly corresponds to `∅` in set theory. Solomonoff treats both equally
-
+This exactly corresponds to `∅` in set theory. Solomonoff treats both notations as synonymous
 ```
-i_match_nothing = ∅
+f = ∅
+f <: anything // always holds true
 ```
-By default all functions are assigned the top type `Σ* ⨯ Σ*`
-```
-function2 = 'this function has no type, hence it defaults to Σ* ⨯ Σ*'
-```
-
-function3 = .* : 'ala'
-function3 <: .* && .*  // type of function3
-    
-function4 = . : 'test'
-function4 <: [a-z] && .* // type of function4
-```
-     
- It's possible to assign multiple types to a single function 
- (hence you can observe that the type system is polymorphic).
+It's possible to assert the ordering multiple times
         
+```
+f = [a-c]
+f <: .*
+f <: [a-z]*
+f <: [a-c]*
+f <: [a-c]
+```
 
-    multiple_types = [a-z][a-x][b-z]    
-    multiple_types <: .* && .*
-    multiple_types <: 'abc' && .*
-    multiple_types <: [a-z] 'bc' && .*
-    multiple_types <: [b-x][b-x][b-x] && .*
-    multiple_types <: [b-x][b-x][b-x] && ''
-    
-    //There exists a lattice of types. 
+Solomonoff has more to offer than just plain regular expressions. It supports regular transductions. In this sense
+every regular expression is not actually a set, but rather a function. For example
+```
+f = 'a'
+```
+is in reality 
+```
+f = 'a':''
+```
+which is a function of the form `{('a','')}`. Remember that in set theory a function is nothing more than a set of ordered pairs.
+In order to explain the details of regular transductions we need to introduce polymorphic variance
 
-### Transducer types
+
+### Polymorphic variance
+
+Subtyping polymorphism may cause some problems when combined with parametric polymorphism (generics).
+For example consider the generic classes
+```
+class A<X> {...}
+class B<X> extends A<X> {...}
+class C {...}
+class D extends C {...}
+```
+Then of course `A<C> <: B<C>` meaning that `B<C>` is a superclass of `A<C>`.
+But what happens when we try to compare `A<D>` and `B<C>`. Does `D <: C` imply `A<D> <: B<C>`? Or perhaps `B <: A` should imply
+`B<C> <: A<D>`? It's not clear how to compare such types. The solution to this problem is by introducing
+polymorphic covariance and contravariance.
+
+One of the most prominent cases where this is important are function types. 
+Let `F<X,Y>` be the type of functions that take argument `X` and return `Y`.
+In mathematical notation this would be written as `X⟶Y`. 
+
+Suppose that `X <: Z`. Then any function `F<Z,Y>` could be used as `F<X,Y>`, because
+```
+F<Z,Y> f;
+X x;
+Y y = f((Z)x);
+```
+However the converse is not true. Not every function `F<X,Y>` can be used like `F<Z,Y>`, because
+```
+F<X,Y> f;
+Z z;
+Y y = f((X)z); // casting to X may fail!
+```
+For this reason we can safely say that `F<Z,Y> <: F<X,Y>` and we could be able to perform a cast like this 
+```
+F<Z,Y> f;
+F<X,Y> f2 = (F<X,Y>) f; // safe
+```
+Notice that the original ordering on types `X <: Z` has been reversed for `F<Z,Y> <: F<X,Y>`. When such reversing takes place
+we say that the type `F` is contravariant for its first generic type.
+
+Now consider the second generic parameter of `F`. Suppose that `Y <: U`. Then any function `F<X,Y>` could be used as `F<X,U>`, because
+```
+F<X,Y> f;
+X x;
+U u = (U) f(x);
+```
+On the contrary the reverse is not valid
+```
+F<X,U> f;
+X x;
+Y y = (Y) f(x); // returned type is U which is not safe to cast to Y!
+```
+Hence we can see that `F<X,Y> <: F<X,U>`. This preserves the original order of types `Y <: U`. In cases like this we say that
+`F` is covariant for its second argument.
+
+In languages like C# or Scala the covariance and contravariance can be explicitly specified by programmer. In Java this is
+achieved using the `? extends X` wildcards. 
+
+In Solomonoff there are only two generic types and their variance is predefined.
+
+
+### Regular transductions in Solomonoff
 
 
 The symbol `&&` represents pairs. It's analogical to set-theoritic Cartesian product `⨯`. Hence alternative notation is allowed here as well
@@ -298,3 +358,4 @@ The same goes for `#` and `∅`. It's also just a normal variable
 (not a keyword). Unfortunately it's not possible to
 build empty transducer by hand, hence it's built into
 the compiler. 
+
