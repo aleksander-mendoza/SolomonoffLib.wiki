@@ -83,7 +83,7 @@ The following are all correlated with each other
 
 ### Polymorphism
 
-It's hard to argue that any inhabitant of `int` is also and inhabitant of `float` but not every `float` is and `int`.
+It's hard to argue that any inhabitant of `int` is also an inhabitant of `float` but not every `float` is and `int`.
 This could be expressed as `ℕ ⊂ ℝ`. 
 
 In cases like
@@ -245,39 +245,75 @@ In Solomonoff there are only two generic types and their variance is predefined.
 
 ### Regular transductions in Solomonoff
 
+Every regular expression is Solomonoff is actually a regular transduction (relation on two sets of strings). For example
+```
+f = 'a':'b'|'0':'b'|'0':'4'
+```
+defines a relation `{(a,b),(0,b),(0,4)}`. Mathematically, relation is a certain subset of product of two set `A⨯B`.
+In the case of regular transduction the two sets consist of strings `.* ⨯ .*`. Hence
+```
+f ⊂ Σ* ⨯ Σ*
+//alternative more keyboard-friendly notation:
+f <: .* && .*
+```
+The symbol `&&` represents pairs (Cartesian product `⨯`).
 
-The symbol `&&` represents pairs. It's analogical to set-theoritic Cartesian product `⨯`. Hence alternative notation is allowed here as well
+Any [finite state acceptor](/aleksander-mendoza/SolomonoffLib/wiki/Types-of-automata#finite-state-acceptors) is a special case of
+of [finite state transducer](/aleksander-mendoza/SolomonoffLib/wiki/Types-of-automata#finite-state-transducers). Similarly every
+regular expression is a special case of regular transduction. Writing
 
 ```
-function1 ⊂ binary_alphabet* ⨯ binary_alphabet*
+acceptor = 'i never return output'
+acceptor <: ([a-z]|' ')* 
+```
+is nothing more than a syntactic sugar for
+```
+acceptor = 'i never return output'
+acceptor ⊂ ([a-z]∪' ')* ⨯ ε
+```
+    
+The symbol `ε` is conventionally used by mathematicians to denote the empty string `''`. An alternative notation for the above example
+would be
+```
+acceptor = 'i never return output'
+acceptor <: ([a-z]|' ')* && ''
 ```
 
-It's worth pointing out that finite state automata (or more precisely finite state acceptors) are just a special case of transducers, that just happen to never return any output. Therefore a syntactic sugar is supported
+The `&&` operator is secretly a generic type with two arguments (remember that regular expressions are types themselves). 
+In more Java-like syntax one might wish to write
+```
+f <: Product<X,Y>
+```
+instead of
+```
+f <: X && Y
+```
 
-    acceptor = 'i never return output'
-    acceptor <: ([a-z]|' ')* 
+The typechecking of `&&` is covariant on both of its generic arguments. For example it means that the ordering like below holds
+```
+[a-c] && [a-z] <: [a-z] && [a-z]
+[a-z] && [a-c] <: [a-z] && [a-z]
+[a-c] && [a-c] <: [a-c] && [a-z]
+[a-c] && [a-c] <: [a-z] && [a-c]
+```
 
-which translates to 
+Apart from `&&` there is also one more generic type. 
+```
+f <: [a-z] -> .*
+//alternative notation:
+f ⊂ [a-z] → Σ*
+``` 
+The symbol `->` stands for function types. It works similarly to `&&` with the only difference being that it's contravariant in its first argument.
+```
+[a-z] -> [a-z] <: [a-c] -> [a-z] // order reversed!
+[a-z] -> [a-c] <: [a-z] -> [a-z] // same as before
+[a-c] -> [a-c] <: [a-c] -> [a-z] // same as before
+[a-z] -> [a-c] <: [a-c] -> [a-c] // order reversed!
+```
 
-    acceptor = 'i never return output'
-    acceptor <: ([a-z]|' ')* && ''
-    
-The `''` is an empty string (a.k.a "no output"). In formal languages, it is often denoted with `ε`. In fact you can write
- 
-     acceptor = 'i never return output'
-    acceptor <: ([a-z]|' ')* ⨯ ε
-    
-and both notations are synonymous. One of them is just a bit prettier, while the other is easier to type.
 
-Apart from `&&` there is also one more type. 
 
-    f <: [a-z] -> .*
-    
-The symbol `->` stands for function type. Alternative pretty notation is
-
-    f <: [a-z] → .*
-    
-The most important difference between `&&` and `->` is in polymorphic variance. In order to understand it better you should remember that `&&` and `->` are not really types by themselves, but rather type constructors. Just like `|` takes two arguments and performs their union, the same holds here. `->` takes two arguments, which are types, and returns a third type (higher-order functions are not allowed, unfortunately). Consider a Java-like example of `Pair<Cat,Dog> <: Pair<Animal,Animal>` and `Function<Animal,Dog> <: Function<Cat,Animal>`. In order words, `&&` is covariant on both parameters, whereas `->` is contravariant on th left parameter and convariant on the right one. **Note:** typechecking `&&` is quadratic, whereas typechecking `->` is an exponential operation (becase covariance means checking if nondeterministic language is a _subset_ of deterministic one, whereas contravariance is done by checking if nondeterministic language is a _superset_ of deterministic one, which is equivalent to checking if deterministic is subset of nondeterministic, which is a hard problem). However most of the time, when automata are not too large, it should not be any problem.
+**Note:** typechecking `&&` is quadratic, whereas typechecking `->` is an exponential operation. That's becase covariance requires checking if nondeterministic language is a _subset_ of deterministic one, whereas contravariance is done by checking if nondeterministic language is a _superset_ of deterministic one, which is equivalent to checking if deterministic is subset of nondeterministic, which is a hard problem). However most of the time, when automata are not too large, it should not be any problem.
 
 Notice that if `f` is of type `A -> B` then any
 string accepted by `A` is also accepted by `f` but the opposite doesn't hold.
