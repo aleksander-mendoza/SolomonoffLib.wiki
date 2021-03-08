@@ -1,4 +1,31 @@
 
+One of the most useful and practical functions of transducers is their ability to implement [replace-all](/aleksander-mendoza/SolomonoffLib/wiki/Reflections) functions like
+```
+f = ('':<0> . | 'abc':'x' 1 )*
+```
+This has been heavily optimised in Solomonoff using the [reflections](/aleksander-mendoza/SolomonoffLib/wiki/Reflections).
+The second most important and useful feature are [compositions](/aleksander-mendoza/SolomonoffLib/wiki/External-functions#compose).
+As was previously explained, this operation is exponential (when repeated) and there is nothing that could be done about it.
+Therefore, the best way for optimising compositions is by not performing them at all. This is the reason why Solomonoff implements
+lazy operations. 
+
+Lazy pipelines can be defined by prefixing their name with `@`. For example
+```
+@f = 'a':'b'
+```
+It looks like an ordinary regular expression but in fact is not. Variables that start with `@` do not compile to automata.
+Instead they compile to lazy cascades, whose building blocks might be individual automata (like it is in the example above) but
+they may also be other entities. In this sense Solomonoff is in fact Turing-complete. The lazy pipelines could be used to perform
+any computable operations. One example is the reverse operation
+```
+@f = @reverse!()
+/eval @f 'abcd'
+'dcba'
+```
+This operation could never be expressed using any transducer (it's a context-free transduction).
+
+
+
 ## Composition
 
 While Glushkov's construction has no means of supporting transducer composition (apart from calls to external operators, which bypass Glushkov's construction),
