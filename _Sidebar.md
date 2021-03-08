@@ -6,6 +6,7 @@
 5. [Symbolic automata, ranges, unicode alphabets](/aleksander-mendoza/SolomonoffLib/wiki/Symbolic-automata-and-ranges)
 4. [Linear logic and copy semantics](/aleksander-mendoza/SolomonoffLib/wiki/Linear-logic-and-copy-semantics)
 5. [Reflection](/aleksander-mendoza/SolomonoffLib/wiki/Reflections)
+5. [External functions](/aleksander-mendoza/SolomonoffLib/wiki/External-functions)
 6. [Lazy operations](/aleksander-mendoza/SolomonoffLib/wiki/Lazy-operations)
 6. [Java API](/aleksander-mendoza/SolomonoffLib/wiki/Java-API)
 7. [REPL](/aleksander-mendoza/SolomonoffLib/wiki/REPL)
