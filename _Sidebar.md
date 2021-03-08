@@ -3,6 +3,7 @@
 3. [Types of automata](/aleksander-mendoza/SolomonoffLib/wiki/Types-of-automata)
 4. [Glushkov](/aleksander-mendoza/SolomonoffLib/wiki/Glushkov's-construction)
 5. [Type system](/aleksander-mendoza/SolomonoffLib/wiki/Type-system)
+5. [Symbolic automata, ranges, unicode alphabets](/aleksander-mendoza/SolomonoffLib/wiki/Symbolic-automata-and-ranges)
 4. [Linear logic and copy semantics](/aleksander-mendoza/SolomonoffLib/wiki/Linear-logic-and-copy-semantics)
 5. [Reflection](/aleksander-mendoza/SolomonoffLib/wiki/Reflections)
 5. [Weights](/aleksander-mendoza/SolomonoffLib/wiki/Weights)
