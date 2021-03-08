@@ -18,11 +18,11 @@ List of contents
 It is possible to extend the definition of finite state automata and enable them to work on real numbers. Suppose that _&Sigma;_ is the alphabet of a finite state automaton and that _&Sigma;=&#8477;_. However, the number of states should still remain as a finite set _Q_. (If we allowed for infinitely many states, then we might as well encode all possible execution paths of Turing machines in them. In fact, we could encode there even more than any Turing machine could ever compute. Therefore it's not very interesting to operate on infinite states.) 
 The transition function is defined the same as usual, that is _&delta;:Q &times; &Sigma; &rarr; Q_. Since &Sigma; is infinite, the number of transitions becomes infinite too. If you tried to draw graphs for such automata, you would notice that their edges, start to resemble continuous "clouds" rather than straight lines.
 
-![uncountable_edges](/aleksander-mendoza/SolomonoffLib/blob/master/samples/uncountable_edges.png)
+![uncountable_edges](/aleksander-mendoza/SolomonoffLib/blob/master/samples/uncountable_edges.jpg)
 
 Drawing it this way is very cumbersome. Instead we should draw just one edge and label it with some subset _X&sub;&Sigma;_. 
 
-![uncountable_edge_sets](/aleksander-mendoza/SolomonoffLib/blob/master/samples/uncountable_edge_sets.png)
+![uncountable_edge_sets](/aleksander-mendoza/SolomonoffLib/blob/master/samples/uncountable_edge_sets.jpg)
 
 For instance when _&Sigma;=&#8477;_ then _X&sub;&Sigma;_ might be open interval between _0.5_ (exclusive) and _1_, while Y might be interval between _0_ and _0.5_ (inclusive). We don't need to limit ourselves to intervals, we can use any subsets. 
 
@@ -32,11 +32,11 @@ Almost all real numbers are uncomputable, that is, they cannot be arbitrarily ap
 
 Suppose that you pick some real number _x &isin; &#8477;_. You cannot store _x_ in computer's memory, because that would require infinite memory resources. Instead your task is to only build a procedure that takes some rational number and returns boolean value: true if the input number is larger than _x_, false if it's smaller. Below you can see graphical representation of it for the square root of 2.
 
-![dedekind_sqrt_2.png](/aleksander-mendoza/SolomonoffLib/blob/master/samples/dedekind_sqrt_2.png)
+![dedekind_sqrt_2.jpg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/dedekind_sqrt_2.jpg)
 
 For practice, let's try to build Dedekind cut procedure for &pi;. From Taylor Series it's possible to derive the following approximation of &pi;
 
-![pi_approx](/aleksander-mendoza/SolomonoffLib/blob/master/samples/pi_approx.png)
+![pi_approx](/aleksander-mendoza/SolomonoffLib/blob/master/samples/pi_approx.jpg)
 
 The procedure for Dedekind cut of &pi; will therefore look like this:
 ```
@@ -97,11 +97,11 @@ does **not** correspond to (-&infin;,&pi;]. Instead `pi_dedekind_cut_complement`
 
 Suppose that _&Sigma;={0,1,2,3}_ and you want to create a transition over _{0,1,2,3}_. You can do this:
 
-![fsa_transition_acd](/aleksander-mendoza/SolomonoffLib/blob/master/samples/fsa_transition_0_1_2_3.png)
+![fsa_transition_acd](/aleksander-mendoza/SolomonoffLib/blob/master/samples/fsa_transition_0_1_2_3.jpg)
 
 which is equivalent to:
 
-![fsa_transition_acd_set](/aleksander-mendoza/SolomonoffLib/blob/master/samples/fsa_transition_0123.png)
+![fsa_transition_acd_set](/aleksander-mendoza/SolomonoffLib/blob/master/samples/fsa_transition_0123.jpg)
 
 However, in some cases, these two notions are not equivalent! This is especially true, when you decide to optimise the automata. For example, instead of checking
 
@@ -124,11 +124,11 @@ Now, we define finite state automata to be directed multigraphs such that all ed
 
 As an example, consider _&Sigma;=\{0,1,2,3\}_ with topology of ranges _&tau;=\{\{\}, {0}, {1}, {2}, {3}, {0,1}, {1,2}, {2,3}, {0,1,2}, {1,2,3}, {0,1,2,3}\}_. This means that the following is allowed:
 
-![fsa_transition_0_23](/aleksander-mendoza/SolomonoffLib/blob/master/samples/fsa_transition_0_23.png)
+![fsa_transition_0_23](/aleksander-mendoza/SolomonoffLib/blob/master/samples/fsa_transition_0_23.jpg)
 
 But this is not allowed despite giving equivalent resutls: 
 
-![fsa_transition_023](/aleksander-mendoza/SolomonoffLib/blob/master/samples/fsa_transition_023.png)
+![fsa_transition_023](/aleksander-mendoza/SolomonoffLib/blob/master/samples/fsa_transition_023.jpg)
 
 This definition opens door to many new possibilities. For instance, one could now measure size of automaton in the number of edges and investigate, how the topology &tau; on &Sigma; influences sizes of automata. This is also a much better definition for working with automata over computable sets of real number.
 
@@ -138,11 +138,11 @@ To all those readers who already know topology: The tuple (&Sigma;,&tau;) may or
 
 If you define _&tau;_ to be set of all ranges over &Sigma; then it's possible to derive an extremely efficient procedure for transition function &delta;. First, for every vertex, collect all the outgoing edges and store them in a special array. For example let's say that _&Sigma;=[0,1]_ and there is a vertex q<sub>1</sub> like below
 
-![fsa_transition_ranged](/aleksander-mendoza/SolomonoffLib/blob/master/samples/fsa_transition_ranged_reals.png)
+![fsa_transition_ranged](/aleksander-mendoza/SolomonoffLib/blob/master/samples/fsa_transition_ranged_reals.jpg)
 
 It has 4 edges labeled with open intervals. Let's given them names A=(0,0.13), B=(0.12,0.76),  C=(0.32, 0.57), D=(0.45, 0.89) for simplicity (in practice, instead of names, those would be pointers to data structures containing edges). Notice that some of those intervals overlap, which means that the automaton is nondeterministic. For instance here you can see a graphical representation of all overlapping regions:
 
-![fsa_transition_ranged](/aleksander-mendoza/SolomonoffLib/blob/master/samples/range_axis_full.png)
+![fsa_transition_ranged](/aleksander-mendoza/SolomonoffLib/blob/master/samples/range_axis_full.jpg)
 
 We can build a very efficient data structure for looking up intervals for any given point. First we need to build 3 arrays. `points` array containing all the points in increasing order. It should also contain the supremum (maximal) element of alphabet _sup(&Sigma;)_. (In this case it's _1=sup(&Sigma;)_ at the end of array.) Second two arrays `begin` and `end` must contain sets of intervals that begin and end respectively at each of the point.
 
@@ -188,7 +188,7 @@ If you attempted to perform powerset construction of automaton, which works on c
 
 The most difficult task lies in the part "iterate all elements of &Sigma;". If &Sigma; is uncountable, it cannot be done. However, if topology &tau; on &Sigma; consists only of open intervals, then you can use the same approach as in the previous subsection. If you look at this graph again:
 
-![fsa_transition_ranged](/aleksander-mendoza/SolomonoffLib/blob/master/samples/range_axis_full.png)
+![fsa_transition_ranged](/aleksander-mendoza/SolomonoffLib/blob/master/samples/range_axis_full.jpg)
 
 you may notice that it's not necessary to check all the real numbers. Most of the time, the &delta; transition gives the same outputs. The only points that we really need to check, are those real numbers at the ends and beginnings of intervals. In this particular example, it's enough to only check the points
 ```
