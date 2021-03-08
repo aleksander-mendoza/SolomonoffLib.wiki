@@ -7,10 +7,11 @@ List of contents
 - [Introduction](#introduction)
 - [Computable real numbers](#computable-real-numbers)
 - [Computable sets of real numbers](#computable-sets-of-real-numbers)
-- [Topology](#topology)
+- [Primitive sets and compound sets](#primitive-sets-and-compound-sets)
 - [Binary search transitions](#binary-search-transitions)
 - [Efficient powerset construction](#efficient-powerset-construction)
-- [Implications for regular expressions](#implications-for-regular-expressions)
+- [Ranged automata in Solomonoff](#ranged-automata-in-solomonoff)
+- [UNICODE support in Solomonoff](#unicode-support-in-solomonoff)
 
 
 ### Introduction
@@ -104,7 +105,7 @@ The first axiom follows directly from definition of Dedekind cut. Axioms 3-4 cor
 ```
 does **not** correspond to `(-∞,π]`. Instead `pi_dedekind_cut_complement` describes interval `(-∞,π)`. In fact, the only computable closed set are the trivial ones: `∅` and `Σ`.
 
-### Topology
+### Primitive sets and compound sets
 
 Suppose that `Σ={0,1,2,3}` and there is a transition over `{0,1,2,3}`. It can be written as
 
@@ -140,7 +141,7 @@ But the one below is not allowed despite giving equivalent results:
 ![fsa_transition_023](/aleksander-mendoza/SolomonoffLib/blob/master/samples/fsa_transition_023.jpg)
 
 
-#### Binary search transitions
+### Binary search transitions
 
 If you define primitive sets to be all ranges over Σ then it's possible to derive an efficient procedure for transition function δ. First, for every vertex, collect all the outgoing edges and store them in a special array. For example suppose `Σ=[0,1]` and there is a vertex q<sub>1</sub> like below
 
@@ -186,7 +187,7 @@ At this point the data structure is ready. The only thing left is the procedure 
 
 Having such leftmost index `i`, we can now lookup array of `before` and `begin` to quickly find out what edges contain `x`.
 
-#### Efficient powerset construction
+### Efficient powerset construction
 
 If we attempted to perform powerset construction of automaton, which works on computable sets of real numbers, we would promptly discover that the traditional methods no longer work. The standard procedure could be summarised as follows:
 
@@ -212,11 +213,70 @@ This approach can be applied, as long as all primitive sets consist of ranges, e
 
 
 
-#### Implications for regular expressions
+### Ranged automata in Solomonoff
 
-Everything we discussed in this section was in fact a foundation for very efficient extension of regular expressions. UNIX standard allows users to use ranges like `[a-z]` or `[0-9]` etc. If we attempt to compile such expressions to finite state automata, we will notice that creating a hundred transitions for all symbols from range `[ -}]` is a terrible waste of resources (in ASCII space has index 32 and curly brace has index 125. Imagine what would happen if one used UNICODE to create a range spanning thousands of symbols). 
+Everything we discussed in this page was in fact building up foundations for very efficient extension of regular expressions. UNIX standard allows users to use ranges like `[a-z]` or `[0-9]` etc. The naive attempt at compiling such regular expressions to automata would require  creating hundreds of transitions for all symbols. The most pessimistic case being `.` which spans the entire ASCII space. 
 
-All the algorithms that work for automata over real numbers, will also work for standard automata with finite alphabets. The optimisations we introduced to deal with &#8477;, can be reused to better optimise UNIX-style ranges of symbols.
+All the above algorithms that work for automata over real numbers, can equally well be applied to standard automata with finite alphabets.
+Its effects can be directly observed in Solomonoff. A regular expression like
+```
+f = [a-z]
+```
+is indeed compiled to a single symbolic transition
+
+![f39.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f39.svg)
+
+Such graph can be generated using
+```
+/vis f file:f.svg type=subfst
+```
+Every automaton that seemingly doesn't use ranges is a special case of ranged automaton.
+Solomonoff sees every symbol as a singleton range. For example the following two are equivalent
+```
+f = 'a'
+//equivalent to:
+f = [a-a]
+```
+At the end of compilation, all the [intermediate](/aleksander-mendoza/SolomonoffLib/wiki/Glushkov's-construction#walkthrough) graphs are
+converted and optimised as ranged automata. They can be visualised using
+```
+/vis f file:f.svg type=subfst view=ranged
+```
+The effect of [procedure described above](#binary-search-transitions). During optimisation, compiler sorts the transitions and builds lookup tables for binary search transitions. For example consider
+```
+nonfunc f = [a-m]|[g-z]
+```
+Those two ranges overlap but lead to different target states. The resulting graph looks as follows
+
+![f40.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f40.svg)
+
+The overlapping range of symbols `[g-m]` has been isolated and formed its very own transition. This way during execution the automaton only
+compares the input against the four symbols `a`, `g`, `m`, `z` and performs binary search on them.
+
+
+### UNICODE support in Solomonoff
+
+The above optimisations allow for easy and efficient handling of very large alphabets. Solomonoff has been
+implemented to work with 32-bit unsigned integers. While writing regular expressions using ASCII symbols is convenient, compiler also
+allows for specifying the integer values directly. It can be achieved using angle brackets. For example the following are equivalent
+```
+f = 'abc'
+//equivalent to
+f = <97 98 99>
+```
+You can use any number between `0` (exclusive) and 32-bit unsigned max value `4,294,967,295` (inclusive). 
+However, it's strongly recommended to only use up to signed max value `2,147,483,647` (inclusive), because the higher values
+are conventionally used for submatch extraction.
+
+The angle bracket notation `<>` can be used to specify strings, however it's also possible to use similar notation for ranges.
+For example the two are equivalent 
+```
+f = [a-c]
+//equivalent to
+f = <[97-99]>
+```
+Range can be specified numerically when enclosed in `<[]>`.
+
 
 
 
