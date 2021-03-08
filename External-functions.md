@@ -1,6 +1,5 @@
 List of contents
 
-
 1. [External functions](#external-functions)
 4. [import](#import)
 20. [parseATT](#parseATT)
@@ -22,7 +21,6 @@ List of contents
 5. [ostia and its variations](#ostia)
 7. [activeLearningFromDataset](#activeLearningFromDataset)
 
-26. [ostia](#ostia)
 
 ### External functions
 
