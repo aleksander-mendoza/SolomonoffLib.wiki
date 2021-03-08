@@ -1,5 +1,36 @@
 List of contents
 
+- [External functions](#external-functions)
+   6. [reweight](#reweight)
+   2. [longerMatchesHigherWeights](#longerMatchesHigherWeights)
+   4. [import](#import)
+   20. [parseATT](#parseATT)
+   26. [importATT](#importATT)
+   13. [dict](#dict)
+   14. [stringFile](#stringFile)
+   11. [dropEpsilon](#dropEpsilon)
+   9. [clearOutput](#clearOutput)
+   10. [identity](#identity)
+   19. [inverse](#inverse)
+   26. [subtract](#subtract)
+   26. [compose](#compose)
+   7. [rpni](#rpni)
+   12. [rpniMdl](#rpniMdl)
+   3. [subtractNondet](#subtractNondet)
+   8. [rpniEdsm](#rpniEdsm)
+   5. [ostiaConservative](#ostiaConservative)
+   15. [ostiaMaxDeepOverlap](#ostiaMaxDeepOverlap)
+   17. [activeLearningFromDataset](#activeLearningFromDataset)
+   18. [rpniMealy](#rpniMealy)
+   21. [ostiaMaxCompatibleInputsAndOtputs](#ostiaMaxCompatibleInputsAndOutputs)
+   22. [compress](#compress)
+   23. [ostiaMaxCompatible](#ostiaMaxCompatible)
+   24. [ostiaMaxCompatibleInputs](#ostiaMaxCompatibleInputs)
+   25. [ostiaWithDomain](#ostiaWithDomain)
+   26. [ostiaMaxOverlap](#ostiaMaxOverlap)
+   26. [randomDFA](#randomDFA)
+   26. [ostia](#ostia)
+
 
 ### External functions
 
@@ -341,35 +372,7 @@ randomDFA
 ostia
 
 
-longerMatchesHigherWeights
-subtractNondet
-import
-ostiaConservative
-reweight
-rpni
-rpniEdsm
-clearOutput
-identity
-dropEpsilon
-rpniMdl
-dict
-stringFile
-ostiaMaxDeepOverlap
-activeLearningFromDataset
-rpniMealy
-inverse
-parseATT
-ostiaMaxCompatibleInputsAndOutputs
-compress
-ostiaMaxCompatible
-ostiaMaxCompatibleInputs
-subtract
-ostiaWithDomain
-ostiaMaxOverlap
-importATT
-randomDFA
-compose
-ostia
+
 
 There are the following learning functions available:
 
