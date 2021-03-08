@@ -1,7 +1,7 @@
 1. [Home](/aleksander-mendoza/SolomonoffLib/wiki/Home)
 2. [Transducers](/aleksander-mendoza/SolomonoffLib/wiki/Transducers)
 3. [Types of automata](/aleksander-mendoza/SolomonoffLib/wiki/Types-of-automata)
-4. [Glushkov](/aleksander-mendoza/SolomonoffLib/wiki/Glushkov's-construction)
+4. [Glushkov's construction](/aleksander-mendoza/SolomonoffLib/wiki/Glushkov's-construction)
 5. [Type system](/aleksander-mendoza/SolomonoffLib/wiki/Type-system)
 5. [Symbolic automata, ranges, unicode alphabets](/aleksander-mendoza/SolomonoffLib/wiki/Symbolic-automata-and-ranges)
 4. [Linear logic and copy semantics](/aleksander-mendoza/SolomonoffLib/wiki/Linear-logic-and-copy-semantics)
