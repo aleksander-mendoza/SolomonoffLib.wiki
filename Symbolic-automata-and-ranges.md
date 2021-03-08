@@ -222,7 +222,7 @@ Its effects can be directly observed in Solomonoff. A regular expression like
 ```
 f = [a-z]
 ```
-is indeed compiled to a single symbolic transition
+is indeed compiled to a single symbolic transition. 
 
 ![f39.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f39.svg)
 
@@ -237,6 +237,12 @@ f = 'a'
 //equivalent to:
 f = [a-a]
 ```
+It is possible to put multiple ranges together like so
+```
+f = [a-z0-9A-Z]
+```
+The entire expression `[a-z0-9A-Z]` compiles down to a single state, but each one of the individual ranges `a-z`, `0-9` and `A-Z` becomes a separate transition.
+
 At the end of compilation, all the [intermediate](/aleksander-mendoza/SolomonoffLib/wiki/Glushkov's-construction#walkthrough) graphs are
 converted and optimised as ranged automata. They can be visualised using
 ```
@@ -252,6 +258,7 @@ Those two ranges overlap but lead to different target states. The resulting grap
 
 The overlapping range of symbols `[g-m]` has been isolated and formed its very own transition. This way during execution the automaton only
 compares the input against the four symbols `a`, `g`, `m`, `z` and performs binary search on them.
+
 
 
 ### UNICODE support in Solomonoff
@@ -275,8 +282,22 @@ f = [a-c]
 //equivalent to
 f = <[97-99]>
 ```
-Range can be specified numerically when enclosed in `<[]>`.
+Range can be specified numerically when enclosed in `<[]>`. It's also possible to put multiple ranges together
+```
+f = <[3-76 87-123 4546-48976]>
+```
 
+It should be pointed out that the `.` and `Σ` symbols are nothing more than ordinary variables defined as
+```
+. = <[1-2147483647]> // max unsigned value!
+Σ = <[1-2147483647]> // the same
+```
+Indeed the user can redefine it using 
+```
+/unset .
+. = <[1-4294967295]>
+```
+if only they wish to do so. It is not recommended though.
 
 
 
