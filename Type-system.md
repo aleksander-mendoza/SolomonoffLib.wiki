@@ -1,3 +1,14 @@
+List of contents
+
+- [What are types?](#what-are-types)
+- [Regular expressions as types](#regular-expressions-as-types)
+- [Polymorphism](#polymorphism)
+- [Types in Solomonoff](#types-in-solomonoff)
+- [Polymorphic variance](#polymorphic-variance)
+- [Regular transductions in Solomonoff](#regular-transductions-in-solomonoff)
+- [Useful special cases](#useful-special-cases)
+- [Efficiency of typechecking](#efficiency-of-typechecking)
+
 ### What are types?
 
 In Solomonoff all regular expressions are typed. What does that mean? 
@@ -264,19 +275,19 @@ regular expression is a special case of regular transduction. Writing
 
 ```
 acceptor = 'i never return output'
-acceptor <: ([a-z]|' ')* 
+acceptor <: [a-z ]* 
 ```
 is nothing more than a syntactic sugar for
 ```
 acceptor = 'i never return output'
-acceptor ⊂ ([a-z]∪' ')* ⨯ ε
+acceptor ⊂ [a-z ]* ⨯ ε
 ```
     
 The symbol `ε` is conventionally used by mathematicians to denote the empty string `''`. An alternative notation for the above example
 would be
 ```
 acceptor = 'i never return output'
-acceptor <: ([a-z]|' ')* && ''
+acceptor <: [a-z ]* && ''
 ```
 
 The `&&` operator is secretly a generic type with two arguments (remember that regular expressions are types themselves). 
@@ -289,7 +300,7 @@ instead of
 f <: X && Y
 ```
 
-The typechecking of `&&` is covariant on both of its generic arguments. For example it means that the ordering like below holds
+The typechecking of `&&` is covariant on both of its generic arguments. It means that for example the orderings below hold
 ```
 [a-c] && [a-z] <: [a-z] && [a-z]
 [a-z] && [a-c] <: [a-z] && [a-z]
@@ -311,87 +322,149 @@ The symbol `->` stands for function types. It works similarly to `&&` with the o
 [a-z] -> [a-c] <: [a-c] -> [a-c] // order reversed!
 ```
 
+### Useful special cases
+
+Every regular transduction could be seen as relation on sets of strings, therefore the following always holds
+```
+f ⊂ Σ* ⨯ Σ* //always holds
+```
+For function types the same is true, except that first argument needs to be replaced with empty set `∅`
+```
+f ⊂ ∅ → Σ* //always holds
+//alternative notation:
+f <: [] -> .* //always holds
+```
+These two are in fact equivalent way of asserting the same thing. The two types `Σ* ⨯ Σ*` and `∅ → Σ*` both work as top types.
+
+Every finite state acceptor is a special case of transducer that just so happens to never print any output. This property can be asserted
+using 
+```
+f ⊂ Σ* ⨯ ε //only holds for acceptors
+```
+
+Another interesting property is automaton's totality. An automaton is total if every string every string is accepted and no input is rejected.
+```
+f ⊂ Σ* → Σ* // only holds for total automata
+``` 
+
+In order to check if automaton is empty (that is, all inputs are rejected) a similar construct can be used
+
+```
+f <: .* && []
+//or equivalently
+f <: [] && .*
+//or equivalently
+f <: [] && []
+```
+All the above are equivalent, because Cartesian product of any set with an empty set still yields an empty set. 
 
 
-**Note:** typechecking `&&` is quadratic, whereas typechecking `->` is an exponential operation. That's becase covariance requires checking if nondeterministic language is a _subset_ of deterministic one, whereas contravariance is done by checking if nondeterministic language is a _superset_ of deterministic one, which is equivalent to checking if deterministic is subset of nondeterministic, which is a hard problem). However most of the time, when automata are not too large, it should not be any problem.
+### Efficiency of typechecking
 
-Notice that if `f` is of type `A -> B` then any
-string accepted by `A` is also accepted by `f` but the opposite doesn't hold.
-Not all strings accepted by `f` are necessarily accepted by `A`.
-When it comes to output, the opposite holds. Every string returned/printed
-by `f` is accepted by `B` but not every string accepted by `B` can be
- printed by `f`. 
+Most other languages perform typechecking using the unification algorithm. Solomonoff works with regular languages and here such approach would not be possible. Instead finite state automata allow for directly checking if language of first one is a subset of the other.
+The only issue if that checking deterministic automata is much easier than nondeterministic ones. In fact, the latter is a computationally hard problem (there does not exist any polynomial-time algorithm for such problem). To make compiler's work a little easier, Solomonoff
+requires that in the expression
+```
+A <: B
+```
+the automaton `B` must be deterministic with accordance to Glushkov's construction. For example
+```
+A <: 'a' 'b'
+```
+is deterministic but
+```
+A <: 'a' ('b0'|'b1')
+```
+is not, because `'a'` has two outgoing transitions with label `b`. One going to `'b0'` and the other to `'b1'`.
+The solution to this problem is by 'normalising' the expression by isolating all common prefixes
+```
+A <: 'ab'('0'|'1')
+//or even simpler
+A <: 'ab'[0-1]
+```
+Similarly in cases that use Kleene closure `*`
+```
+A <: 'a'*'a'
+```
+the first `'a'` has two outgoing transitions with label `a`. One looping back to first `'a'` and the other going to the second `'a'`.
+This should be normalised as
+```
+A <: 'a' 'a'*
+//or even simpler
+A <: 'a'+
+```
+Some cases might require expanding the Kleene closure
+```
+A <: 'abcd'* 'a3'
+```
+into
+```
+A <: ('abcd'|'')'abcd'*  'a3'
+```
+and then isolating common prefix
+```
+A <: 'a' ('bcd' 'abcd'* '3' | '3')
+```
+Such expression is deterministic (because no symbol in the expression has two consecutive symbols that are the same).
 
-You can reuse functions as types for others. It's a very powerful feature.
+In general any expression could be rewritten in a way that makes it deterministic, albeit the resulting expression might be much larger than the original. In cases when the expression is too complex to be determinised manually it's possible to call a helpful procedure
+```
+A <: powerset![B]  
+```
+It will perform determinisation automatically at possibly exponential cost. It also strips output from all edges as a byproduct.
+That's because determinisation is only possible for [acceptors](/aleksander-mendoza/SolomonoffLib/wiki/Types-of-automata#finite-state-acceptors). [Nondeterministic transducers](/aleksander-mendoza/SolomonoffLib/wiki/Types-of-automata#nondeterministic-transducers) are not equivalent to [deterministic transducers](/aleksander-mendoza/SolomonoffLib/wiki/Types-of-automata#finite-state-transducers) and for them there is no determinisation algorithm. Therefore the user must keep in mind that `powerset![B]` automatically performs `clearOutput![B]` as a byproduct. This is not an issue in this case, because typechecking only operates on acceptors and any transducer output of `B` is implicitly ignored (the output of `A` is not ignored!).
 
-    x = 'abc':'01f' 1 | 're':'2' 2
+One might even want to follow the `powerset!` function with `minimise!`
+```
+A <: minimise![powerset![B]]  
+```
+This makes the most sense when `B` is reused multiple times
+```
+Bmin = minimise![powerset![B]]
+A1 <: Bmin
+A2 <: Bmin
+A3 <: Bmin
+...
+```
+Note that `minimise![]` itself is an exponential algorithm, hence it should not be used unless `B` is reused often enough to be a bottleneck.
 
-    y = 'abc':'43' | 're':'kk'
-    y <: x -> .*
-    //everything that is accepted by x must
-    //also be accepted by y
-    
-    z = 'abc':'re'
-    z <: 'abc' -> x
-    //everything that is printed by z is 
-    //guaranteed to be accepted by x
-    
-This even has some resemblance to object-oriented
- programming with abstract classes and extensions.
- Here domain (left projection/input projection) of
- one transducer can be used as basis for another.
+The assertions of the form
+```
+A <: B
+```
+are a syntactic sugar for
+```
+A <: B && .*
+```
+Every transducer defines a relation on two formal languages and both of them can be checked using language inclusion.
+We can for example perform
+```
+A = ('a':'b')*
+A <: 'a'* && 'b'*
+```
+The input language of `A` is `'a'*`, while the output language is `'b'*`.
+It's very important *not* to write something like
+```
+A = ('a':'b')*
+A <: 'a'* && :'b'*
+```
+Solomonoff treats the automata on the right as acceptors and hence their output is ignored. Compiler would see this as
+```
+A = ('a':'b')*
+A <: 'a'* && ''*
+```    
+which would cause an error, because `'b'*` is not a subset of `''*`.
 
-    
-This type-system is very expressive. You can easily 
- define finite state acceptors as a special
-case of transducers of type `# -> ''`.
-
-    plain_regex = 'abc' | 'red'*
-    plain_regex <: # -> ''
-    
-The symbol `#` stands for empty type (`Void` in Java/Haskell). No string belongs to `#` (not even `\0`). You can also literally write `∅` instead of `#`.
-
-    plain_regex ⊂ ∅ → ε
-
-Another interesting property is that you can easily check whether automaton
-is total (that is, every string is mapped to some other string and no input is rejected)
-
-    total = Σ* : 'a'
-    total <: .* -> 'a'
-    
-In order to check if automaton is empty (that is, all inputs are rejected) you
-can assert the following
-
-    empty = .* : 'a' #
-    empty <: .* && ∅
-    
-or
-    
-    empty = .* : 'a' ∅
-    empty <: # && .*
-    
-because Cartesian product of any set with an empty set still yields an empty set. 
-        
-You can use letters for convenience, but in reality
-everything is a 32bit integer. You can specify  
-everything directly in integers if you wish.
-
-    with_integers = <1> <3> | (<43> <1243>)*
-    int_ranges = <1-54> | <32-54> <1> <100-100>*  
-    
-The dot `.` itself is not anything magical
-It's just a syntactic sugars for
-  
-    // dots can be used in names of variables
-    . = <1-2147483647>
-    //as well as greek symbols
-    Σ = .
-    //and hashtags and ∅
-    
-    // Note that 2147483647==Integer.MAX_VALUE
-
-The same goes for `#` and `∅`. It's also just a normal variable 
-(not a keyword). Unfortunately it's not possible to
-build empty transducer by hand, hence it's built into
-the compiler. 
+The second generic type `->` is much more expensive to typecheck. Performing 
+```
+A <: B -> C
+``` 
+checks if input language of `A` is a superset of `B`. This is equivalent to checking if `B` is a subset of `A`.
+`B` must be deterministic automaton but `A` could be anything. Checking if any automaton (here `B`) is a subset of
+nondeterministic automaton (potentially `A`) is an exponential operation. Hence Solomonoff must perform powerset construction on `A`
+before typechecking `A <: B -> C`, which is equivalent to
+```
+B <: powerset![A]
+```
+For this reason, typechecking `->` should not be used carelessly. If something could be done with `&&`, then such approach should be preferred.  
 
