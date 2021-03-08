@@ -1,6 +1,7 @@
 List of contents
 
 - [External functions](#external-functions)
+
     6. [reweight](#reweight)
     2. [longerMatchesHigherWeights](#longerMatchesHigherWeights)
     4. [import](#import)
