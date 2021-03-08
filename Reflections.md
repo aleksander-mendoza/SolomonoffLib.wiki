@@ -76,4 +76,9 @@ only some interesting places. For instance here an example that implements a rep
 ```
 f = ('':<0> . | 'abc':'x' 1 )*
 ```
+It replaces all occurrences of `abc` as `x`. For example
+```
+/eval f jkfrabcafkmrabcfe
+'kfrxafkmrxf'
+```
 This works, thanks to the higher [weight](/aleksander-mendoza/SolomonoffLib/wiki/Types-of-automata#weighted-finite-state-transducers) `1` attached to the 'more important' alternative.
