@@ -14,22 +14,14 @@ List of contents
 4. [stringFile](#stringFile)
 9. [inverse](#inverse) 
 4. [subtract](#subtract)
-5. [compose](#compose)
-5. [rpni](#rpni)
-52. [rpniMdl](#rpniMdl)
 5. [subtractNondet](#subtractNondet)
-5. [rpniEdsm](#rpniEdsm)
-5. [ostiaConservative](#ostiaConservative)
-5. [ostiaMaxDeepOverlap](#ostiaMaxDeepOverlap)
-7. [activeLearningFromDataset](#activeLearningFromDataset)
-18. [rpniMealy](#rpniMealy)
-1. [ostiaMaxCompatibleInputsAndOtputs](#ostiaMaxCompatibleInputsAndOutputs)
-2. [compress](#compress)
-3. [ostiaMaxCompatible](#ostiaMaxCompatible)
-24. [ostiaMaxCompatibleInputs](#ostiaMaxCompatibleInputs)
-25. [ostiaWithDomain](#ostiaWithDomain)
-26. [ostiaMaxOverlap](#ostiaMaxOverlap)
+5. [compose](#compose)
 26. [randomDFA](#randomDFA)
+2. [compress](#compress)
+5. [rpni and its variations](#rpni)
+5. [ostia and its variations](#ostia)
+7. [activeLearningFromDataset](#activeLearningFromDataset)
+
 26. [ostia](#ostia)
 
 ### External functions
@@ -80,6 +72,15 @@ For example
 f = ostia!('a':'b','aa':'bb','aaa':'bbb')
 ```
 would use such data to learn and extrapolate an automaton like `('a':'b')*`.
+
+It can be observed that every text is a special case of informant. Indeed the following
+```
+f = function!('a','b','c')
+```
+is nothing more than a syntactic sugar for
+```
+f = function!('a':'','b':'','c':'')
+```
 
 In some cases, it's helpful to indicate negative data. This informs the inference algorithm that certain strings should never be matched.
 Negative entries can be indicated using `[]`. One of the inference algorithms that make use of negative data is `rpni`. For example
@@ -346,108 +347,175 @@ f = '' | 'a':'b' | 'aa':'bb' | 'aaa':'bbb' ('a':'b')+
 ```
 This operation is quadratic in the worst case. This means that if `n` is the size of `A` and `m` is the size of `B` then `n*m` is the worst case size of `A\B`.
 
+*Important!* This operation requires that the right automaton `B` is deterministic. Otherwise algorithm may give unexpected results.
+
+### subtractNondet
+
+Works the same way as `subtract` but does not assume the right argument to be deterministic. It first checks to makes sure
+and if it finds nondeterminism, then it automatically performs powerset construction on it. The left argument does not need to be
+deterministic.
+
+
 ### compose
 
 ```
-f = subtract!['some'('automaton'|'here')*]!['another'('automaton'|'here')*]
+f = compose!['some'('automaton'|'here')*]!['another'('automaton'|'here')*]!['optionally even more automata']
+```
+
+This function performs composition of transducers. The resulting automaton mimics the output that would be obtained if the
+output of first automaton was fed as input to the second (and optionally second fed to third and so on).
+
+For example
+```
+f = compose!['a':'b']!['b':'c']
+```
+would result in
+```
+f = 'a':'c'
+```
+When there are more than two arguments the composition is applied multiple times. In particular
+```
+f = compose![A]![B]![C]
+```
+is equivalent to
+```
+f = compose![compose![A]![B]]![C]
+```
+
+This operation is quadratic in size of automaton. More precisely, if size of `A` is `m` and size of `B` is `n` then size of `compose![A]![B]` is `m*n` in pessimistic case. When composition repeated frequently, as in `compose![A]![B]![C]![D]![E]` then the final size is multiplication of all individual sizes, which results in exponential explosion.
+
+An example of pessimistic case is `'aa':'a'`
+```
+g = 'aa':'a'
+f = compose![g]![g]
+```
+yields
+```
+f = 'aaaa':'a'
+```
+By composing `g` n times, the resulting automaton must have 2<sup>n+1</sup> states.
+
+### randomDFA
+
+```
+f = randomDFA!('maxStates':'20',
+               'minInputExcl':'a',
+               'maxInputIncl':'c',
+               'minOutputExcl':'a',
+               'maxOutputIncl':'c',
+               'minOutputLenIncl':'0',
+               'maxOutputLenExcl':'4',
+               'maxOutgoingTransitions':'5',
+               'partialityFactor':'0',
+               'randomSeed':'system time',)
+```
+
+This function randomly generates some deterministic transducer.
+It has several arguments that can be used to fully customise the process of generation.
+First the procedure randomly chooses the number of states of automaton. This can be adjusted with `maxStates` which by default is set to `20`.
+Then for each state a number is generated that specifies the number of outgoing transitions. `maxOutgoingTransitions` can be used
+to bound this number. The transitions may span a range of characters. If there are 5 transitions but 20 symbols to choose from, then naturally
+some of the transitions will span multiple symbols. The transitions are always generated in such a way that they partition the alphabet (no symbol is missing and no symbol is covered twice). The size of alphabet can be adjusted using `minInputExcl` (the smallest symbol, inclusive) and `maxInputExcl` (the largest symbol, exclusive).  Then for every transition its target is randomly chosen. `partialityFactor` specifies the
+probability of choosing sink state. If it's 0 then the automaton is total. Otherwise there is a chance of it being partial.
+Then for every transition that has some target (other than sink) its output is randomly generated. `minOutputLenIncl` specifies the smallest possible length of output string, while `maxOutputLenExcl` specifies the maximum length. `minOutputExcl` and `maxOutputIncl` specify the output alphabet. Finally `randomSeed` is used to initialise the random number generator.
+
+### compress
+
+```
+f = compress!['some'('automaton'|'here')*]
+```
+
+This function automatically performs prefix and suffix isolation. It can help to reduce size of nondeterministic automata.
+The function `minimise` can only be called on deterministic automata and there is no algorithm for minimisation of nondeterministic automata. That's because there is no such thing as 'minimal' nondeterministic automaton. There may exist multiple equally smallest ones.
+Hence `compress` is the best that Solomonoff offers for reducing size of nondeterministic transducers and acceptors.
+
+For examples
+```
+f = compress!['aaa'|'aba'|aca']
+```
+would yield
+```
+f = compress!['a'('a'|'b'|c')'a']
+```
+
+# rpni
+
+```
+f = rpni!('positive example','negative example':[],'more examples')
+```
+
+This is the implementation of RPNI algorithm for infering deterministic finite state acceptors. It's description can be found in 
+Grammatical Inference by Colin de La Higuera.
+There are three variations of this algorithm:
+
+- `rpniEdsm`
+- `rpniMdl`
+- `rpniMealy` - this one can infer [Mealy machines](/aleksander-mendoza/SolomonoffLib/wiki/Types-of-automata#mealy-machines) from informant
+
+
+# ostia
+
+```
+f = ostia!('positive example':'output','negative example':[],'more examples':'more outputs')
 ```
 
 
-subtractNondet
-ostiaConservative
-rpni
-rpniEdsm
-rpniMdl
-ostiaMaxDeepOverlap
-activeLearningFromDataset
-rpniMealy
-ostiaMaxCompatibleInputsAndOutputs
-compress
-ostiaMaxCompatible
-ostiaMaxCompatibleInputs
-ostiaWithDomain
-ostiaMaxOverlap
-randomDFA
+Implementation of OSTIA algorithm. Its description can be found in Grammatical Inference by Colin de La Higuera.
+It should be noticed that `ostia` is a generalisation of `rpni` and `rpniMealy`.
+Origianl description of OSTIA learns from positive examples only. When informant contains negative examples, then it's called OSTIA-C
+(C standing for counterexample). Solomonoff only implements OSTIA-C and treats the original OSTIA merely as its special use case. 
 
-ostia
+There are several variations to this algorithm. OSTIA-D is a special version of OSTIA that uses information about domain apriori
 
+```
+f = ostiaWithDomain![domain]!('examples')
+```
 
+For example 
+```
+f = ostia!('':'','aa':'bb','aaaa':'bbbb')
+```
+would infer `('a':'b')*`, even though the language clearly looks more like `('aa':'bb')*`. We would have to explicitly add 
+counterexamples to prevent OSTIA from generalising too much
+```
+f = ostia!('':'','a':[],'aa':'bb','aaa':[],'aaaa':'bbbb')
+```
+For more complex datasets, providing negative examples might be infeasible. Sometimes it's easier to provide bias in form of
+a'priori information about expected domain.
+```
+f = ostiaWithDomain!['aa'*]!('':'','aa':'bb','aaaa':'bbbb')
+```
+Its effect is the same as if we just added an infinite number of counterexamples that do not match `'aa'*`.
 
+For some datasets it might be infeasible to provide enough counterexamples and we neither know the domain a'priori.
+In such cases heuristic OSTIA might help. `ostiaMaxOverlap` works similarly to OSTIA, but it does not merge states in the
+standard blue-fringe order. Instead it scans states and tries to first determine which of them have the largest potential for overlap.
+For example in an informant like
+```
+!('aab','aac','aaa','aaaaab','aaaaac','aaaaaa')
+```
+we could easily notice that the suffix `aaa`,`aab` and `aac` repeats. Hence it gives us strong evidence that the initial state 
+of prefix-tree-automaton determined by string `''` should likely be merged with the state determined by string `'aaa'`.
+The result of `ostiaMaxOverlap` would be
+```
+('aaa'|'')('aab'|'aac'|'aaa')
+```
+The standard OSTIA would have problems with such cases unless we provided a lot more data. 
+The tradeoff is that `ostiaMaxOverlap` is slower than `ostia`.
 
-There are the following learning functions available:
+`ostiaMaxDeepOverlap` is a variation of `ostiaMaxOverlap`. They both prioritise merging of states that have high
+overlap potential but `ostiaMaxOverlap` only approximates it, while `ostiaMaxDeepOverlap` computes the actual overlap.
+This comes at higher computational cost.
 
-    rpni!   - provided by LearnLib
-    rpni_edsm!   - provided by LearnLib
-    rpni_mdl!   - provided by LearnLib
-    rpni_mealy!   - provided by LearnLib
-    ostia!   - provided by SolomonoffLib
-    apti!    - provided by SolomonoffLib
-    oftia!   - provided by SolomonoffLib
-  
-There are also some utility functions like
+`ostiaMaxCompatible`, `ostiaMaxCompatibleInputs` and `ostiaMaxCompatibleInputsAndOutputs` are variations of `ostiaMaxOverlap`
+that also approximate the overlap but use slightly different approximations.
 
-    import!('path/to/file.mealy')
-    stringFile!('path/to/tab/separated/two-column/file.tsv')
-    dict!('key1':'replacement1','key2':'replacement2',...)
+### activeLearningFromDataset
 
-
-## Operators working with automata
-
-Solomonoff also supports external operators. Their syntax uses square brackets instead. There are the following built-in external operators
-
-    compose[transducer1, transducer2, transducer3,...]     
-    inverse[transducer1]
-    stripOutput[transducer]
-    random[]
-    identity[transducer]
-    subtract[transducer1, transducer2]
-    
-For example
-
-    f = compose['a':'b','b':'c']
-    //f yields transducer that works like 'a':'c'
-    g = inverse['a':'b']
-    //g yields transducer that works like 'b':'a'
-    h = stripOutput['a':'b']
-    //h yields transducer that works like 'a'
-    i = identity['a':'b']
-    //i yields transducer that works like 'a':'a'
-    j = subtract['a'|'b'*, 'b']
-    //j yields transducer that works like 'a'|ε|'b' 'b'+
-    
-Beware, because external operators bypass Glushkov's construction and all the nice guarantees about small number of states etc. migh be lost.
-Moreover, in case of any typchecking problems, the error messages might be less informative, because large portion of the information gets lost. In particular, Glushkov's construction allows the compiler to exactly know which state of automaton corresponds to which line of code. After performing `inverse[]` or `compose[]`, states of automata and lines of code become decoupled. 
+All the above inference algorithms were passive, meaning that the read the informant once and then tried their best to extrapolate it.
+This function extends the previous algorithm with active learning framework. 
 
 
 
-## Pseudo minimization
-
-While Glushkov's construction by itself guarantees very small automata,
-they are always additionally compressed and optimised using a pseudo-minimization
-algorithm. For example a regular expression like
-
-    large_regex = <1> | <2> | ... | <999>
-    
-should have (according to Glushkov's algorithm) one thousand states.
-However, optimisation compresses it down to only 2 states and
-a thousand edges. Of course a much better approach would be
-
-    small_regex = <1-999>
-    
-which has only 2 states and one edge. A more interesting example would be
-
-    tricky_regex = ('a':'y' 2 | 'a':'x' 3)('b':'y' 2 | 'b':'x' 3)
-    
-which should normally have 5 states, but gets compressed down to just 3, because
-the alternatives with lower weights can clearly be discarded.
-Notice that this compression algorithm is not the same as minimisation
-algorithm! In fact, because the automata are always nondeterministic,
-they are often already very small and and attempts at building minimal deterministic ones
-would either fail completely (nondeterministic functional transducers are strictly more
-powerful than deterministic ones) or yield (possibly exponentially) larger automata, than 
-their nondeterministic versions. Hence the pseudo-minimisation algorithm
-attempts to compress nondeterministic automata as much as possible, but doesn't
-try to find the smallest nondeterministic automaton possible (because the problem is hard
-and would consume too much resources without giving good results anyway).
 
 
