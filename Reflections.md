@@ -1,38 +1,79 @@
 
-This compiler employs one special optimisation technique.
-Because `\0` is not considered to be a possible 'normal' symbol,
-it becomes interpreted as a 'special' symbol instead.
-Whenever you write
+The compiler employs one special optimisation technique.
+The `\0` symbol is not considered to be a possible part of alphabet. It should not normally occur in any input string.
+Nonetheless Solomonoff does not waste any numerical value. The `\0` symbol is treated as a 'special' reflection.
+For example suppose we want to rewrite the input as-is to the output. It could be achieved using
+```
+f = 'a':'a'|'b':'b'|'c':'c'|...|'z':'z'
+```
+This is good enough for small alphabets but infeasible as they get larger (like the entire UNICODE).
+If we wanted to rewrite all symbols into one fixed output we could write one compact range
+```
+f = [a-z]:'x'
+```
+The only problem is that such approach does not work when the output depends on input.
+To solve this issue Solomonoff has special reflections. We could write
 
-    mirror = 'reflect ':<0> [a-z] ' input' 
-    
-The `<0>` is interpreted as 'reflection' of input. Here
-is example of how evaluation of such expression would look like
+```
+f = :<0> [a-z] 
+```
+This produces a transition like below
 
-    
-    mirror('reflect a input')='a'
-    mirror('reflect b input')='b' 
-    ...
-    mirror('reflect z input')='z' 
+![f41.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f41.svg)
 
-This way instead of having to create 26 transitions labeled with
- `[a-a]:a`, `[b-b]:b`, ... `[c-c]:c`, compiler creates only one transition
- `[a-z]:<0>` that is interpreted in a special way during automaton
- evaluation. The type system is aware of this feature and in fact,
- can very efficiently test such reflected ranges. 
+Transitions that print `\0` will always reflect the input that they matched. 
+```
+/eval f 'a'
+'a'
+/eval f 'b'
+'b'
+/eval f 'c'
+'c'
+```
+It's important to pay attention to the placement of `\0`. While usually it's true that input strings commute 
+(can freely switch places) 
+```
+f = 'a':'b'
+//equivalent to
+f = :'b' 'a'
+```
+this does not hold for `\0`. We can run an experiment
+```
+f = [a-z] :<0> 
+```
+which gives us
+
+![f42.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f42.svg)
+
+```
+/eval f 'a'
+''
+/eval f 'b'
+''
+/eval f 'c'
+''
+```
+
+The type system is aware of this feature and can (very efficiently) test such reflected ranges. 
+```
+f <: .* && [a-z] // is true
+f <: .* && [a-b] // is false
+f <: .* && 'a'|'b'|...|'z' // is true
+f <: .* && . // is true
+f <: .* && 'a' // is false
+```     
+It's important to keep in mind that the input and output languages are typechecked separately. For this reason this
+```
+f <: [a-c] && [a-c] //false
+```
+is false, because the range of possible outputs is `[a-z]`. It doesn't matter that we restricted the inputs to `[a-c]`.
  
-     mirror <: # -> [a-z] // is true
-     mirror <: # -> [a-b] // is false
-     mirror <: # -> 'a'|'b'|...|'z' // is true
-     mirror <: # -> . // is true
-     mirror <: # -> 'a' // is false
-     
+
+
 This feature is very useful for writing parts of
 regular expressions that leave most of input intact and rewrite
-only some interesting places. For instance here is how to implement
-a replace-all function
-
-    replace_abc_with_x = ('':<0> . | 'abc':'x' 1 )*
-
-Note that we have to write `'':<0> .` instead of `.:<0>` because
-the mirror symbol `<0>` reflects input that appears after it (this follows directly from the nature of Glushkov's construction).
+only some interesting places. For instance here an example that implements a replace-all function
+```
+f = ('':<0> . | 'abc':'x' 1 )*
+```
+This works, thanks to the higher [weight](/aleksander-mendoza/SolomonoffLib/wiki/Types-of-automata#weighted-finite-state-transducers) `1` attached to the 'more important' alternative.
