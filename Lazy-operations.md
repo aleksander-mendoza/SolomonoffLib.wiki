@@ -1,5 +1,11 @@
+List of contents
 
-## Composition
+- [Composition](#composition)
+- [Assertions](#assertions)
+- [Unions](#unions)
+- [Submatches](#submatches)
+
+### Composition
 
 One of the most useful and practical functions of transducers is their ability to implement [replace-all](/aleksander-mendoza/SolomonoffLib/wiki/Reflections) functions like
 ```
@@ -190,7 +196,7 @@ or
      assert 'd' | 'k' //postcondition
 ```
          
-### Lazy unions
+### Unions
 
 Compositions can be easily implemented in a lazy manner. Could the same be done for other operations?
 The answer is positive.
@@ -211,4 +217,21 @@ representable as automata and hence cannot be used with `|`.
 
 ### Submatches
 
+One of the most prominent features of regular expressions loved by so many programmers is the ability to extract submatches and groups.
+Solomonoff takes this feature to a new level.
+
+In UNIX regexes, every bracket defines its own match group. Solomonoff allows for much greater flexibility.
+Here a match group is defined by curly braces. For example
+
+```
+f = (:<0>.)* 1{'a'} 2 (:<0>.)*
+```
+
+will match some `'a'` that occurs in the input. It could then be replaced with some other string using
+
+```
+@f = (:<0>.)* 1{'a'} 2 (:<0>.)* ; {1->:'b'}
+/eval @f 'xxxaxxx'
+'xxxbxxx'
+```
 
