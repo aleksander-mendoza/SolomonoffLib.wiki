@@ -32,7 +32,7 @@ REPL comes with syntax-highlighting out of the box.
 
 It also shows helpful autosuggestions when user hits the tab key. It's an easy way to lookup defined variables, functions or commands.
 
-![completion](./assets/autocompletion.png)
+![completion](./assets/autcompletion.png)
 
 
 
