@@ -5,6 +5,7 @@ List of contents
 - [Assertions](#assertions)
 - [Unions](#unions)
 - [Submatches](#submatches)
+- [Submatches efficiency](#submatches-efficiency)
 
 ### Composition
 
@@ -301,15 +302,19 @@ The same phenomenon happens in UNIX expressions but is not configurable by the u
 (_([a-z])+)*
 ```
 The group `([a-z])` may be matched multiple times. On input string like
+
 ```
 _abd_re_gh
 ```
+
 the group `([a-z])` would in fact match `abdregh` rather than `gh`.
-```
+
 The same could be expressed in Solomonoff using
+
 ```
 2{'_' 1{[a-z]+} }*
 ```
+
 If we do not care about matching the outer group then we could omit it altogether
 ```
 ('_' 1{[a-z]+})*
@@ -345,16 +350,22 @@ can be used to emulated this behaviour and there is no need for special separate
 1{('a'+  ')')+ } 1 .+
 ```
 would represent greedy match. In a string like
+
 ```
 aaa)aaa)aaa
+
 ```
 the submatch would find `aaa)aaa)`. On the contrary, this
+
 ```
 1{('a'+  ')')+ } . 1+
 ```
+
 would work like non-greedy regex and its match would be only `aaa)`.
 
+
 ### Submatches efficiency
+
 
 Perhaps the greatest advantage of Solomonoff over other regex engines is its efficiency.
 Regexes in languages like Java or Python are in worst case exponential and on pessimistic inputs, their
@@ -362,7 +373,11 @@ running time could easily exceed the lifetime of our universe.
 
 In Solomonoff everything is linear. The way it works in Solomonoff is very simple.
 The curly braces 
-```1{ 'a' }```
+
+```
+1{ 'a' }
+```
+
 are in fact nothing more than a syntactic sugar for
 ```
 :<4294967294> 'a' :<4294967294>
