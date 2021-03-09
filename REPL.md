@@ -14,8 +14,10 @@ List of contents
 - [trace](#trace)
 - [rand_sample](#rand_sample)
 - [vis](#vis)
-- [exit](#vis)
-- [/](#/)
+- [is_func](#is_func)
+- [is_det](#is_det)
+- [exit](#exit)
+- [slash](#slash)
 
 ### Getting started
 
@@ -434,11 +436,29 @@ When the `input=` is given, then `/vis` will annotate every state with ∅ if au
 
 If the `input=` is provided and the output format is `.gif` then `/vis` will produce the entire animation that shows consecutive steps of computation.
 
+### is_func
+
+By default Solomonoff requires all transducers to be functional. This check can be inhibited by specifying `nonfunc` like
+```
+nonfunc f = 'a':'b' | 'a':'c'
+```
+If at any point in the future, the user changes their mind and decides to check functionality, there is no need to redeclare the entire function. It's enough to run this check explicitly using
+```
+>/is_func f
+```
+
+### is_det
+
+This function check whether automaton is deterministic. This is handy for checking whether expression could be used as a type.
+```
+>/is_det f
+```
+
 ### exit
 
 Causes REPL to terminate.
 
-### /
+### slash
 
 This command does nothing but waits for source code.
 For example
