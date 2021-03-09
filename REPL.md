@@ -1,22 +1,71 @@
 List of contents
 
 - [Getting started](#getting-started)
-- [Essential commands](#essential-commands)
-- [Essential commands](#essential-commands)
+- [eval](#eval)
+- [load](#load)
+- [export](#export)
+- [ls](#ls)
+- [pipes](#pipes)
+- [unset](#unset)
+- [unset_all](#unset_all)
+- [size](#size)
+- [mem](#mem)
+- [verbose](#verbose)
+- [trace](#trace)
+- [rand_sample](#rand_sample)
+- [vis](#vis)
+- [exit](#vis)
+- [/](#/)
 
 ### Getting started
 
 You can download compiler with REPL console from our [release page](/aleksander-mendoza/SolomonoffLib/releases).
-Use the following command to run it
+Use the following command to run the jar
 
 ```
 java -javaagent:solomonoff.jar -jar solomonoff.jar
 ```
 The argument `-javaagent` is optional. It can be omitted but without it, the REPL command `/mem` will not work (details below).
 
-Once started, the REPL can parse Solomonoff code
+Solomonoff has several command-line arguments that can be configured.
 ```
-x = 'a':'b'
+java -javaagent:solomonoff.jar -jar solomonoff.jar
+Usage: <main class> [COMMAND]
+Commands:
+  repl     Open interactive Solomonoff REPL console
+  convert  Convert Thrax to Solomonoff
+```
+In order to open REPL console, it's necessary to specify `repl` at the end of argument list
+
+```
+java -javaagent:solomonoff.jar -jar solomonoff.jar repl
+```
+The `repl` option itself has several possible flags
+```
+Usage: <main class> repl [--silent] [-b=<backedBy>] [-e=<exec>] [-f=<file>]
+Open interactive Solomonoff REPL console
+  -b, --backed-by=<backedBy>
+                      array, hash
+  -e, --exec=<exec>   execute specific command on start
+  -f, --file=<file>   load contents of file
+      --silent
+```
+By specifying `-f` the compiler will load given source code on start-up
+```
+java -javaagent:solomonoff.jar -jar solomonoff.jar repl -f file.mealy
+```
+Aside from loading regular expressions, Solomonoff can also execute special REPL commands (these are only available
+from console and cannot be added inside `.mealy` source files). The `-e` option can be used to specify a bulk of such commands.
+```
+java -javaagent:solomonoff.jar -jar solomonoff.jar repl -e '/ls /vis f f.dot /exit'
+```
+Each command starts with `/`. After executing all of them, REPL starts up and waits for user input. The `/exit` command
+prevents such behaviour and instruct Solomonoff to immediately terminate after finishing. Both `-e` and `-f` are optional.
+REPL will start just as fine without them.
+
+Once started, the REPL can parse Solomonoff code from console
+```
+>x = 'a':'b'
 ```
 or evaluate commands
 ```
@@ -24,7 +73,7 @@ or evaluate commands
 ```
 To see the list of available commands run
 ```
-/?
+>/?
 ```
 REPL comes with syntax-highlighting out of the box.
 
@@ -34,79 +83,376 @@ It also shows helpful autosuggestions when user hits the tab key. It's an easy w
 
 ![completion](./assets/autcompletion.png)
 
+Sometimes commands may take long time (especially `/rand_sample`). Some external functions (like `activeLearningFromDataset!()`)
+may also occupy significant part of compilation time. Whenever REPL becomes unresponsive, it's possible to early terminate the process by pressing `Ctrl+C`.
 
 
-### Essential commands
+Below is a full documentation of all REPL commands
+
+### eval
 
 In order to evaluate a transducer, type
 ```
-/eval x 'a'
+>/eval x 'a'
 'b'
 ```
+
+### load
+
 Source code may be loaded from any file using
 ```
-/load path/to/some/file.mealy
+>/load path/to/some/file.mealy
 ```
+
+### export
+
 Any transducer `x` can be exported into a binary archive file
 ```
-/export x
+>/export x
 ```
 This will produce `x.star` file. The extension stands for 'Subsequential Transducer ARchive'.
 Star files can be loaded using the following command
 ```
-x = import!('x.star')
+>x = import!('x.star')
 ```
+
+### ls
+
 To see a list of all defined variables type
 ```
-/ls
+>/ls
 [Σ, ∅, ε, x, .]
 ```
+
+### pipes
+
 Similarly a list of all available lazy pipelines can be obtained with
 ```
-/pipes
+>/pipes
 ```
+
+### unset
+
 Once defined, a variable cannot be redeclared until it's [consumed](./Linear-logic-and-copy-semantics).
 REPL comes with a special command, which allows for cheating this limitation. The `/unset` command removes any variable
 ```
-/unset x
+>/unset x
 ```
 or pipeline
 ```
-/unset @x
+>/unset @x
 ```
+
+### unset_all
+
 There is also a command that can clear everything at once
 ```
-/unset_all
+>/unset_all
 ```
 In order to clear all pipelines it's necessary to add
 ```
-/unset_all pipelines
+>/unset_all pipelines
 ```
+
+### size
+
 Solomonoff's REPL comes with plenty of tools for measuring performance of all expressions.
 To lookup size (measured in the number of states) of any transducer, use
 ```
-/size x
+>/size x
 ```
 This command may also be used on pipelines
 ```
-/size @x
+>/size @x
 ```
 Because pipeline itself may be composed of multiple automata stacked together, `/size` will print detailed information about
 each component as well as their total sum at the end.
 
+### mem
+
 While number of states is very helpful, it's often more practical to measure the exact RAM usage. This can be achieved
 using
 ```
-/mem x
+>/mem x
+```
+or similarly for pipelines
+```
+>/mem @x
 ```
 This command only works when java agent is loaded. It requires running the compiler with the `-javaagent` option.
 ```
 java -javaagent:solomonoff.jar  -jar solomonoff.jar
 ```
 
+### verbose
 
-### Random samples
+By default, during evaluation Solomonoff measures time and prints it to console
+```
+>x = 'a'
+Took 6 miliseconds
+>/eval x 'a'
+Took 5 miliseconds
+''
+```
+This behaviour can be changed using `/verbose` command
+```
+>/verbose false
+>x = 'a'
+>/eval x 'a'
+''
+```
+Use `/verbose true` to bring back the default behaviour. It's also possible to query the current state by not providing any value
+```
+>/verbose
+Debug output is silenced
+>/verbose true
+>/verbose
+Debug output is verbose
+```
 
-### Visualisation
+### trace
 
+A command that's helpful during profiling and debugging is `/trace`. It is a tool dedicated  for showing investigating intermediate steps of pipelines.
+```
+>@p = 'a':'b' ; 'b':'c' ; @reverse!() ; 'c':'d'
+>/trace @p 'a'
+1:5:['b']
+1:15:['c']
+1:39:['d']
+'d'
+```
 
+### rand_sample
+
+There is a command dedicated to generating examples of strings matching given regular expression.
+For example
+```
+>x = ('a':'b')*
+>/rand_sample x of_size 10
+'a':'b'
+'aa':'bb'
+'aaa':'bbb'
+'aaaa':'bbbb'
+'aaaaa':'bbbbb'
+'aaaaaaa':'bbbbbbb'
+'aaaaaaaaaaaaa':'bbbbbbbbbbbbb'
+'aaaaaaaaaaaaaa':'bbbbbbbbbbbbbb'
+'aaaaaaaaaaaaaaa':'bbbbbbbbbbbbbbb'
+'aaaaaaaaaaaaaaaaa':'bbbbbbbbbbbbbbbbb'
+'aaaaaaaaaaaaaaaaaa':'bbbbbbbbbbbbbbbbbb'
+```
+The `/rand_sample` command randomly generates a sample of strings belonging to an expression along with their respective outputs.
+The generation could in principle go into infinity. Therefore it's necessary to specify some halting condition.
+`/rand_sample x of_size n` sets a bound on the number of generated examples. There will be at most `n` of them. Due to randomness
+it's also possible for the number to be less than that. Every invocation of `/rand_sample` may result in a different outcome.
+Another possibility is to bound the sample by maximal length of strings.
+```
+>y = ('a'|'b')*
+>/rand_sample y of_length 3
+'':''
+'a':''
+'b':''
+'aa':''
+'ab':''
+'ba':''
+'bb':''
+'aaa':''
+'aab':''
+'aba':''
+'abb':''
+'baa':''
+'bab':''
+'bba':''
+'bbb':''
+```
+If the bounds are too high, generation may take very long time. It's possible to terminate early by pressing `Ctrl+C`.
+It's important to keep in mind that the bounds do not guarantee halting. In some pessimistic cases, generation might get stuck in a loop.
+This is especially true when automaton is not 'trim', meaning that it has some state that is a dead-end and has no path leading to accepting state. In normal circumstances Solomonoff guarantees all automata to always be trim. It's possible to cheat this guarantee with functions like 
+[parseATT]!(./External-functions#parseATT).
+
+Another feature that facilitates debugging automata is the `/vis` function. It allows for visualising the graphs of transducers.
+A galore of examples has been presented in [Type of automata](./Types-of-automata), [Glushkov's construction](./Glushkov's-construction) and even [Symbolic automata](./Symbolic-automata-and-ranges#ranged-automata-in-solomonoff).
+There are two arguments that are always necessary
+
+### vis
+
+```
+/vis transducerName outputFile
+```
+The `transducerName` argument is self-explanatory. Output destination could be path to file ending with one of the supported extensions
+`.svg` (vector graphics image), `.png` (raster graphics image), `.gif` (animation), `.dot` (graphviz format).
+The path to the file might be prefixed with `file:`. Doing so will instruct Solomonoff to automatically open the file using the default application associated with given extension. On certain operating systems this may not work.
+Moreover the file formats `.svg`, `.png` and `.gif` may fail if graphviz is not installed on the computer and `dot` is not on the system PATH. On OSX it can be obtained via
+[homebrew](https://formulae.brew.sh/formula/graphviz) `brew install graphviz`. Many Linux distros also have their respective packages.
+On Windows it might be necessary to install it manually and then add `dot` to system path (compiler was never tested on Windows).
+
+During visualisation its possible to specify the [type of automaton](./Types-of-automata). For example
+```
+/vis transducerName outputFile type=fsa
+```
+can be used to print the automaton as a simple finite state acceptor. This hides all the weights and outputs from the view.
+Below is a full table of all the possible views and their effects.
+<table>
+<thead>
+  <tr>
+    <th>automaton type</th>
+    <th>show location</th>
+    <th>show weights</th>
+    <th>show transition outputs</th>
+    <th>show state outputs</th>
+  </tr>
+</thead>
+<tbody>
+  <tr>
+    <td>fsa</td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+  </tr>
+  <tr>
+    <td>moore</td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td>yes</td>
+  </tr>
+  <tr>
+    <td>fst</td>
+    <td></td>
+    <td></td>
+    <td>yes</td>
+    <td></td>
+  </tr>
+  <tr>
+    <td>subfst</td>
+    <td></td>
+    <td></td>
+    <td>yes</td>
+    <td>yes</td>
+  </tr>
+  <tr>
+    <td>wfsa</td>
+    <td></td>
+    <td>yes</td>
+    <td></td>
+    <td></td>
+  </tr>
+  <tr>
+    <td>wmoore</td>
+    <td></td>
+    <td>yes</td>
+    <td></td>
+    <td>yes</td>
+  </tr>
+  <tr>
+    <td>wfst</td>
+    <td></td>
+    <td>yes</td>
+    <td>yes</td>
+    <td></td>
+  </tr>
+  <tr>
+    <td>wsubfst</td>
+    <td></td>
+    <td>yes</td>
+    <td>yes</td>
+    <td>yes</td>
+  </tr>
+  <tr>
+    <td>lfsa</td>
+    <td>yes</td>
+    <td></td>
+    <td></td>
+    <td></td>
+  </tr>
+  <tr>
+    <td>lmoore</td>
+    <td>yes</td>
+    <td></td>
+    <td></td>
+    <td>yes</td>
+  </tr>
+  <tr>
+    <td>lfst</td>
+    <td>yes</td>
+    <td></td>
+    <td>yes</td>
+    <td></td>
+  </tr>
+  <tr>
+    <td>lsubfst</td>
+    <td>yes</td>
+    <td></td>
+    <td>yes</td>
+    <td>yes</td>
+  </tr>
+  <tr>
+    <td>lwfsa</td>
+    <td>yes</td>
+    <td>yes</td>
+    <td></td>
+    <td></td>
+  </tr>
+  <tr>
+    <td>lwmoore</td>
+    <td>yes</td>
+    <td>yes</td>
+    <td></td>
+    <td>yes</td>
+  </tr>
+  <tr>
+    <td>lwfst</td>
+    <td>yes</td>
+    <td>yes</td>
+    <td>yes</td>
+    <td></td>
+  </tr>
+  <tr>
+    <td>lwsubfst</td>
+    <td>yes</td>
+    <td>yes</td>
+    <td>yes</td>
+    <td>yes</td>
+  </tr>
+</tbody>
+</table>
+The `l` prefix causes `/vis` to show location of each state. This is the text line and column, where the state originates from in the source code.
+
+Every transducer can be either visualised as its [intermediate partial graph](./Glushkov's-construction) or as the optimised [ranged graph](./Symbolic-automata-and-ranges). The argument `view=` is used to specify exactly that.
+```
+/vis transducerName outputFile view=intermediate
+/vis transducerName outputFile view=ranged
+```
+
+Visualisation may be used to show the exact state of computation that the automaton would find itself in, if it read a particular input.
+This can be specified using
+```
+/vis transducerName outputFile input=abc
+```
+When the `input=` is given, then `/vis` will annotate every state with ∅ if automaton could not reach it. If the state was reached, then it will be annotated with the output string that it has accumulated along the way. Due to nondeterminism, several states might be active at once.
+
+If the `input=` is provided and the output format is `.gif` then `/vis` will produce the entire animation that shows consecutive steps of computation.
+
+### exit
+
+Causes REPL to terminate.
+
+### /
+
+This command does nothing but waits for source code.
+For example
+```
+>/ f = 'a'
+```
+is equivalent to
+```
+>f = 'a'
+```
+Mind the space between `/` and `f`! Without it REPL would parse it as command `/f`, which does not exist!
+
+This simple command is handy for writing Solomonoff scripts that don't require user interaction. For example
+```
+java -javaagent:solomonoff.jar -jar solomonoff.jar repl -e '/ f = 'a' /vis f f.svg'
+```
+would produce picture of automaton and it could be run as a standalone script.
