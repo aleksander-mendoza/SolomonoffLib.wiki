@@ -7,12 +7,12 @@ List of contents
 
 ### Composition
 
-One of the most useful and practical functions of transducers is their ability to implement [replace-all](../Reflections) functions like
+One of the most useful and practical functions of transducers is their ability to implement [replace-all](./Reflections) functions like
 ```
 f = ('':<0> . | 'abc':'x' 1 )*
 ```
-This has been heavily optimised in Solomonoff using the [reflections](../Reflections).
-The second most important and useful feature are [compositions](../External-functions#compose).
+This has been heavily optimised in Solomonoff using the [reflections](./Reflections).
+The second most important and useful feature are [compositions](./External-functions#compose).
 As was previously explained, this operation is exponential (when repeated) and there is nothing that could be done about it.
 Therefore, the best way for optimising compositions is by not performing them at all. This is the reason why Solomonoff implements
 lazy operations. 

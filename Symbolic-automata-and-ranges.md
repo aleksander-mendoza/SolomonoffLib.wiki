@@ -19,11 +19,11 @@ List of contents
 It is possible to extend the definition of finite state automata and enable them to work on real numbers. Suppose that `Σ` is the alphabet of a finite state automaton and that `Σ=ℝ`. However, the number of states should still remain as a finite set `Q`. (If we allowed for infinitely many states, then we might as well encode all possible execution paths of Turing machines in them. In fact, we could encode there even more than any Turing machine could ever compute. Therefore it's not very interesting to operate on infinite states.) 
 The transition function is defined the same as usual, that is `δ:Q ⨯ Σ ⟶ Q`. Since `Σ` is infinite, the number of transitions becomes infinite too. If you tried to draw graphs for such automata, you would notice that their edges, start to resemble continuous "clouds" rather than straight lines.
 
-![uncountable_edges](../assets/uncountable_edges.jpg)
+![uncountable_edges](./assets/uncountable_edges.jpg)
 
 Drawing it this way is very cumbersome. Instead it's easier draw only one edge and label it with some subset `X⊂ℝ`. 
 
-![uncountable_edge_sets](../assets/uncountable_edge_sets.jpg)
+![uncountable_edge_sets](./assets/uncountable_edge_sets.jpg)
 
 For instance when `Σ=ℝ` then `X⊂Σ` might be an interval between `0.5` (exclusive) and `1`, while `Y` might be interval between `0` and `0.5` (inclusive). 
 
@@ -45,11 +45,11 @@ Almost all real numbers are uncomputable, that is, they cannot be arbitrarily ap
 
 Suppose that we choose some real number `x ∈ ℝ`. It's not possible to store `x` in computer's memory, because that would require infinite resources. Instead what can be done is to build a procedure that takes some rational number and returns boolean value: true if the input number is larger than `x`, false if it's smaller. Below is a graphical representation of it for the square root of 2.
 
-![dedekind_sqrt_2.jpg](../assets/dedekind_sqrt_2.jpg)
+![dedekind_sqrt_2.jpg](./assets/dedekind_sqrt_2.jpg)
 
 As an example consider the Dedekind cut procedure for `π`. From Taylor Series it's possible to derive the following approximation of `π`
 
-![pi_approx](../assets/pi_approx.jpg)
+![pi_approx](./assets/pi_approx.jpg)
 
 The procedure written in pseudocode would look like this:
 ```
@@ -109,11 +109,11 @@ does **not** correspond to `(-∞,π]`. Instead `pi_dedekind_cut_complement` des
 
 Suppose that `Σ={0,1,2,3}` and there is a transition over `{0,1,2,3}`. It can be written as
 
-![fsa_transition_acd](../assets/fsa_transition_0_1_2_3.jpg)
+![fsa_transition_acd](./assets/fsa_transition_0_1_2_3.jpg)
 
 which is equivalent to:
 
-![fsa_transition_acd_set](../assets/fsa_transition_0123.jpg)
+![fsa_transition_acd_set](./assets/fsa_transition_0123.jpg)
 
 While the two approaches are logically the same, they are not equivalent in their complexity! The first one corresponds to a procedure like
 
@@ -134,22 +134,22 @@ Another example might be automata over real numbers whose primitive sets are all
 
 As another example, consider `Σ={0,1,2,3}` with primitive sets `{0}, {1}, {2,3}` and compound sets`{}, {0}, {1}, {2,3}, {0,1}, {0,2,3}, {1,2,3}, {0,1,2,3}`. This means that the following is allowed:
 
-![fsa_transition_0_23](../assets/fsa_transition_0_23.jpg)
+![fsa_transition_0_23](./assets/fsa_transition_0_23.jpg)
 
 But the one below is not allowed despite giving equivalent results: 
 
-![fsa_transition_023](../assets/fsa_transition_023.jpg)
+![fsa_transition_023](./assets/fsa_transition_023.jpg)
 
 
 ### Binary search transitions
 
 If you define primitive sets to be all ranges over Σ then it's possible to derive an efficient procedure for transition function δ. First, for every vertex, collect all the outgoing edges and store them in a special array. For example suppose `Σ=[0,1]` and there is a vertex q<sub>1</sub> like below
 
-![fsa_transition_ranged](../assets/fsa_transition_ranged_reals.jpg)
+![fsa_transition_ranged](./assets/fsa_transition_ranged_reals.jpg)
 
 It has 4 edges labeled with open intervals. Let's given them names `A=(0,0.13)`, `B=(0.12,0.76)`,  `C=(0.32, 0.57)`, `D=(0.45, 0.89)` for simplicity (in practice, instead of names, those would be pointers to data structures containing edges). Notice that some of those intervals overlap, which means that the automaton is nondeterministic. For instance below is a graphical representation of all overlapping regions:
 
-![fsa_transition_ranged](../assets/range_axis_full.jpg)
+![fsa_transition_ranged](./assets/range_axis_full.jpg)
 
 An efficient data structure can be built for looking up intervals for any given point. First build 3 arrays. `points` array containing all the points in increasing order. It should also contain the supremum (maximal) element of alphabet `sup(Σ)`. (In this case it's `1=sup(Σ)` at the end of array.) Second two arrays `begin` and `end` must contain sets of intervals that begin and end respectively at each of the point.
 
@@ -195,7 +195,7 @@ If we attempted to perform powerset construction of automaton, which works on co
 
 The most difficult task lies in the part "iterate all elements of &Sigma;". If `Σ` is uncountable, it cannot be done. In the case of symbolic automata over ranges (primitive sets being real intervals), then a better approach is feasible. By looking at this graph again
 
-![fsa_transition_ranged](../assets/range_axis_full.jpg)
+![fsa_transition_ranged](./assets/range_axis_full.jpg)
 
 it can be noticed that it's not necessary to check all the real numbers. Most of the time, the δ transition gives the same outputs. The only points that really need to be checked, are those real numbers at the ends and beginnings of intervals. In this particular example, it's enough to only check the points
 ```
@@ -224,7 +224,7 @@ f = [a-z]
 ```
 is indeed compiled to a single symbolic transition. 
 
-![f39.svg](../assets/f39.svg)
+![f39.svg](./assets/f39.svg)
 
 Such graph can be generated using
 ```
@@ -243,7 +243,7 @@ f = [a-z0-9A-Z]
 ```
 The entire expression `[a-z0-9A-Z]` compiles down to a single state, but each one of the individual ranges `a-z`, `0-9` and `A-Z` becomes a separate transition.
 
-At the end of compilation, all the [intermediate](../Glushkov's-construction#walkthrough) graphs are
+At the end of compilation, all the [intermediate](./Glushkov's-construction#walkthrough) graphs are
 converted and optimised as ranged automata. They can be visualised using
 ```
 /vis f file:f.svg type=subfst view=ranged
@@ -254,7 +254,7 @@ nonfunc f = [a-m]|[g-z]
 ```
 Those two ranges overlap but lead to different target states. The resulting graph looks as follows
 
-![f40.svg](../assets/f40.svg)
+![f40.svg](./assets/f40.svg)
 
 The overlapping range of symbols `[g-m]` has been isolated and formed its very own transition. This way during execution the automaton only
 compares the input against the four symbols `a`, `g`, `m`, `z` and performs binary search on them.

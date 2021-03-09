@@ -269,8 +269,8 @@ f <: .* && .*
 ```
 The symbol `&&` represents pairs (Cartesian product `⨯`).
 
-Any [finite state acceptor](../Types-of-automata#finite-state-acceptors) is a special case of
-of [finite state transducer](../Types-of-automata#finite-state-transducers). Similarly every
+Any [finite state acceptor](./Types-of-automata#finite-state-acceptors) is a special case of
+of [finite state transducer](./Types-of-automata#finite-state-transducers). Similarly every
 regular expression is a special case of regular transduction. Writing
 
 ```
@@ -412,7 +412,7 @@ In general any expression could be rewritten in a way that makes it deterministi
 A <: powerset![B]  
 ```
 It will perform determinisation automatically at possibly exponential cost. It also strips output from all edges as a byproduct.
-That's because determinisation is only possible for [acceptors](../Types-of-automata#finite-state-acceptors). [Nondeterministic transducers](../Types-of-automata#nondeterministic-transducers) are not equivalent to [deterministic transducers](../Types-of-automata#finite-state-transducers) and for them there is no determinisation algorithm. Therefore the user must keep in mind that `powerset![B]` automatically performs `clearOutput![B]` as a byproduct. This is not an issue in this case, because typechecking only operates on acceptors and any transducer output of `B` is implicitly ignored (the output of `A` is not ignored!).
+That's because determinisation is only possible for [acceptors](./Types-of-automata#finite-state-acceptors). [Nondeterministic transducers](./Types-of-automata#nondeterministic-transducers) are not equivalent to [deterministic transducers](./Types-of-automata#finite-state-transducers) and for them there is no determinisation algorithm. Therefore the user must keep in mind that `powerset![B]` automatically performs `clearOutput![B]` as a byproduct. This is not an issue in this case, because typechecking only operates on acceptors and any transducer output of `B` is implicitly ignored (the output of `A` is not ignored!).
 
 One might even want to follow the `powerset!` function with `minimise!`
 ```
