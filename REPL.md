@@ -1,3 +1,10 @@
+List of contents
+
+- [Getting started](#getting-started)
+- [Essential commands](#essential-commands)
+- [Essential commands](#essential-commands)
+
+### Getting started
 
 You can download compiler with REPL console from our [release page](/aleksander-mendoza/SolomonoffLib/releases).
 Use the following command to run it
@@ -21,11 +28,11 @@ To see the list of available commands run
 ```
 REPL comes with syntax-highlighting out of the box.
 
-![./assets/highlighting.png]
+![highlighting](./assets/highlighting.png)
 
 It also shows helpful autosuggestions when user hits the tab key. It's an easy way to lookup defined variables, functions or commands.
 
-![./assets/autocompletion.png]
+![completion](./assets/autocompletion.png)
 
 
 
@@ -97,8 +104,6 @@ This command only works when java agent is loaded. It requires running the compi
 java -javaagent:solomonoff.jar  -jar solomonoff.jar
 ```
 
-
-### AT&T format
 
 ### Random samples
 
