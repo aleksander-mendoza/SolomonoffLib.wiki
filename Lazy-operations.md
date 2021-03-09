@@ -1,6 +1,7 @@
 List of contents
 
 - [Composition](#composition)
+- [External functions](#external-functions)
 - [Assertions](#assertions)
 - [Unions](#unions)
 - [Submatches](#submatches)
@@ -85,6 +86,52 @@ It should be noted, however, than the copies would be made if `@f` was not a laz
 ```
 f = 'some' 'really' 'huge' 'regex'
 @g = !!f ; !!f ; !!f ; f
+```
+
+### External functions
+
+Lazy pipelines allows for intermixing automata with arbitrary other structures. By far the greatest expressive power comes
+from lazy external functions. Using this feature, it's possible to call any Java function directly from within Solomonoff.
+
+The syntax is similar to other [external functions](./External-functions) but the function name must be prefixed with `@`.
+```
+@functionName![automatonArgument]!('informant':'argument')
+```
+For precise description of the different kinds of function arguments reader is referred to the page about [external functions](./External-functions#external-functions) 
+
+There are several built-in lazy external functions. One of them allows for reversing strings
+
+```
+@reverse!()
+```
+For example
+```
+@f = @reverse!()
+/eval @f 'abcd'
+'dcba'
+```
+
+Another function allows for lowercasing strings. Technically this could be achieved using a transducer, however there are dozens of
+different alphabets and hundreds of symbols that could be lowercased. Encoding it in a transducer comes at high memory cost.
+Such function can be made much more compact and efficient by calling external code
+```
+@lowercase!()
+```
+For example
+```
+@f = @lowercase!()
+/eval @f 'AbEjR'
+'abejr'
+```
+There is a similar function that allows for uppercasing strings
+```
+@uppercase!()
+```
+For example
+```
+>@f = @uppercase!()
+>/eval @f 'AbEjR'
+'ABEJR'
 ```
 
 ### Assertions
@@ -234,4 +281,166 @@ will match some `'a'` that occurs in the input. It could then be replaced with s
 /eval @f 'xxxaxxx'
 'xxxbxxx'
 ```
+
+The syntax `{1->:'b'}` specifies a rule for rewriting a particular submatch group.
+Multiple groups can be put within a single rule.
+```
+{
+ 1 -> 'rewrite' 'first' 'group' 
+ 5 -> 'rewrite' 'fifth' 'group' 
+ 8 -> 'rewrite' 'eighth' 'group' 
+}
+```
+It's not required for all groups to be present. Neither it's necessary to number the groups with consecutive numbers
+```
+@f = 'a' 1{'group' '1'} 'b' 4{'group' '4'} 'c' 1{'group' '1' 'again'} 'd'
+```
+Solomonoff allows for a single group number to be reused multiple times.
+The same phenomenon happens in UNIX expressions but is not configurable by the user. For example consider a UNIX regex like this
+```
+(_([a-z])+)*
+```
+The group `([a-z])` may be matched multiple times. On input string like
+```
+_abd_re_gh
+```
+the group `([a-z])` would in fact match `abdregh` rather than `gh`.
+```
+The same could be expressed in Solomonoff using
+```
+2{'_' 1{[a-z]+} }*
+```
+If we do not care about matching the outer group then we could omit it altogether
+```
+('_' 1{[a-z]+})*
+```
+Most engines of regular expressions come with two functions. One of them
+```
+"string".matches("regex") 
+```
+checks if the entire string matches a given regex. The other
+```
+Pattern.compile("regex").matcher("string").find()
+```
+attempts to find any subregions within the string that would match the regex.
+Either of those functions can be emulated with the other. For example
+```
+"string".matches(".*(regex).*") 
+```
+will apply the regex globally but the submatch will find a specific subregion of the string.
+Similarly
+```
+Pattern.compile("$regex^").matcher("string").find()
+```
+will attempt to find any matching substring but due to the `$` and `^` only the entire string can match or nothing will match at all.
+Because the two approaches are vastly equivalent (but only differ in efficiency) Solomonoff implements only one of them.
+
+Every regular expression in Solomonoff must match the entire string.
+If we wish to find a submatch, then we need to wrap the regex in wildcards `.* regex .*`.
+In some cases we might be interested in finding all the occurrences. Then a closure like `(.* regex)*` is necessary.
+We might also need to insert weights in order to disambiguate matches. In particular UNIX regexes have distinct
+implementation for greedy `.*` and non-greedy `.*?` matches. Solomonoff does not add unnecessary complexity. The weights
+can be used to emulated this behaviour and there is no need for special separate implementations. For example this
+```
+1{('a'+  ')')+ } 1 .+
+```
+would represent greedy match. In a string like
+```
+aaa)aaa)aaa
+```
+the submatch would find `aaa)aaa)`. On the contrary, this
+```
+1{('a'+  ')')+ } . 1+
+```
+would work like non-greedy regex and its match would be only `aaa)`.
+
+### Submatches efficiency
+
+Perhaps the greatest advantage of Solomonoff over other regex engines is its efficiency.
+Regexes in languages like Java or Python are in worst case exponential and on pessimistic inputs, their
+running time could easily exceed the lifetime of our universe.
+
+In Solomonoff everything is linear. The way it works in Solomonoff is very simple.
+The curly braces 
+```1{ 'a' }```
+are in fact nothing more than a syntactic sugar for
+```
+:<4294967294> 'a' :<4294967294>
+```
+What is `4294967294`? This number is computed as `Integer.UNSIGNED_MAX_VALUE - 1`. More generally
+for any submatch group 
+```
+n{ X }
+```
+the resulting regular expression is
+```
+:<Integer.UNSIGNED_MAX_VALUE - n> X :<Integer.UNSIGNED_MAX_VALUE - n>
+```
+Those large numbers work like brackets. In essence, the output string contains
+many brackets that specify each submatch group. Indeed, user could easily 
+to all this manually.
+```
+f = (:'(' ('a':'a')+ :')' '_':'_')*
+```
+Then the result of such regex would result in an annotated output
+```
+/eval f 'aa_aaa_aa_'
+'(aa)_(aaa)_(aa)_'
+```
+In order to annotate more subgroups, it's necessary to use different kinds of brackets
+```
+f = ((:'(' ('a':'a')+ :')' | :'{' ('b':'b')+ :'}')'_':'_')*
+/eval f 'aa_aaa_bb_aaa_bb_'
+'(aa)_(aaa)_{bb}_(aaa)_{bb}_'
+```
+This would require agreeing on the convention that `()` indicate group `1` and `{}` stand for group `2`.
+As we add more and more groups we could easily run out of possible types of brackets.
+Moreover we might run into conflicts, if the input string naturally contains some of these brackets.
+To address this issue Solomonoff only uses some very large and unlikely numbers to denote brackets.
+In fact the numbers beyond `U+10FFFF`. Hence if using such large values as `Integer.UNSIGNED_MAX_VALUE - n`
+poses very little risk. The users, however, are free to manually print such large number if they know what they're doing.
+
+Every opening bracket needs to have its respective closing bracket. In theory Solomonoff could use even numbers to
+denote opening brackets and odd numbers for their respective closing counterparts.
+```
+:<Integer.UNSIGNED_MAX_VALUE - n*2> X :<Integer.UNSIGNED_MAX_VALUE - n*2-1>
+```
+Such approach poses a certain issue. The language of balanced brackets is not regular, meaning that
+it would be impossible to automata to parse such annotations. It would require context-free grammars
+and stack automata. In order to make the annotations parseable with regular automata,
+Solomonoff makes a certain restriction. Subgroups must be nested in a strictly decreasing manner.
+For example this is ok
+```
+f = 2{1{'a'}}
+```
+but the below expression is invalid
+```
+f = 1{2{'a'}}
+```
+Because the numbers always decrease, the nesting of groups is bounded and hence it's possible to parse
+with plain regular expressions.
+
+Because the numbers are *strictly* decreasing it means that
+```
+f = 1{1{'a'}}
+```
+in illegal as well. Hence there is no need for closing brackets. We can use the same number to denote both
+opening and closing bracket and there would never be any ambiguity.
+This implies that any submatch could be extracted using a very simple transducer
+```
+extractor_1 = (.* <4294967294> 1 (:<0> .)* <4294967294>)*
+```
+This is the essence of what `{ 1 -> X}` stands for.
+
+It's worth pointing out that such implementation is in fact much faster and simpler than RE2 or any other
+existing regular expression engine. Thanks to transducers, Solomonoff is also able to efficiently emulate 
+the behaviour of look-aheads and look-behinds. Thanks to weights it can emulate greedy and non-greedy matches.
+It's possible to directly express `replaceAll` functions and compose them together.
+Solomonoff has the potential of being the fastest regex engine in existence. 
+ 
+
+
+
+
+
 
