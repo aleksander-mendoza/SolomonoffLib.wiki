@@ -52,6 +52,32 @@ It's possible to directly use integer sequences instead of Java strings
 IntSeq input = new IntSeq("input string");
 IntSeq output = compiler.run("transducerName", input);
 ```
+
+In some cases, it might be necessary to obtain the instance of transducer itself. This can be done using
+```
+Var<?,?> var = compiler.getTransducer("transducerName");
+```
+The `Var` class contains the intermediate transducer `var.graph` as well as position of its definition `var.pos`.
+The optimised transducer can be obtained by calling 
+```
+Specification.RangedGraph<Pos, Integer, E, P> ranged = tr.getOptimisedTransducer("transducerName");
+```
+Lazy pipelines an be obtained in a similar way
+
+```
+Pipeline<Pos, Integer, E, P, ?, ?> pipeline = tr.getPipeline("pipelineName");
+```
+It's important to specify the name without `@` prefix. The `@` symbol is implied by calling `getPipeline` function.
+In order to evaluate a lazy pipeline, run
+```
+Seq<Integer> output = Pipeline.eval(compiler.specs, pipeline, new IntSeq("input"));
+```
+Sequence of integer can be turned back to a string using
+```
+String str = IntSeq.toUnicodeString(output);
+```
+
+
 Solomonoff has been designed with high extensibility in mind. 
 In particular if there exists a mapping between integers and some other objects, then
 the regular expressions could be easily used to work on such objects.
