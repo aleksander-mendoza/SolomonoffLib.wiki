@@ -85,7 +85,7 @@ Negative entries can be indicated using `[]`. One of the inference algorithms th
 ```
 f = rpni!('a', 'aa':#, 'aaa', 'aaaa':#)
 ```
-would infer [acceptor](/aleksander-mendoza/SolomonoffLib/wiki/Types-of-automata#finite-state-acceptors) of the form `'a' 'aa'*`.
+would infer [acceptor](../Types-of-automata#finite-state-acceptors) of the form `'a' 'aa'*`.
 Another example of function that makes use of informant is `stringFile`. This is not an inference function. It only assembles a transducer from dictionary.
 ```
 f = stringFile('path':'path/to/dictionary.tsv')
@@ -130,7 +130,7 @@ This format consists of rows of several kinds:
 - `source target inputSymbol weight output` - same as above but additionally has output string
 - `source blank blank` - specifies an accepting state. The blanks should be literally interpreted as nothing. This means that after `source` there must occur exactly two spaces. A space here functions as a field separator.
 - `source blank blank weight` - same as above but also specifies weight of accepting state
-- `source blank blank weight output` - same as above but also specifies [subsequential output](/aleksander-mendoza/SolomonoffLib/wiki/Types-of-automata#subsequential-finite-state-transducers) of accepting state
+- `source blank blank weight output` - same as above but also specifies [subsequential output](../Types-of-automata#subsequential-finite-state-transducers) of accepting state
 
 The `inputSymbol` may either consist of a single symbol or two symbol. In the latter case the two symbols specify a range.
 
@@ -157,7 +157,7 @@ This works exactly the same way as `parseATT`, except that it loads the specific
 ```
 f = dropEpsilon!['some'('automaton'|'here')*|:'tr']
 ```
-This function drops the [epsilon edge](/aleksander-mendoza/SolomonoffLib/wiki/Glushkov's-construction) if any is present.
+This function drops the [epsilon edge](../Glushkov's-construction) if any is present.
 For example
 ```
 f = dropEpsilon![:'tr' 4]
@@ -210,7 +210,7 @@ it does not do so arbitrarily. Instead it performs breath-first search through t
 the states that lie further away from the initial state. If two states lie equally far, then distinct weights are assigned arbitrarily.
 
 This function does not change all weights (unlike `reweight`).
-It only changes weights of [partial outgoing edges](/aleksander-mendoza/SolomonoffLib/wiki/Glushkov's-construction) (the state weights). 
+It only changes weights of [partial outgoing edges](../Glushkov's-construction) (the state weights). 
 
 For example
 ```
@@ -448,7 +448,7 @@ There are three variations of this algorithm:
 
 - `rpniEdsm`
 - `rpniMdl`
-- `rpniMealy` - this one can infer [Mealy machines](/aleksander-mendoza/SolomonoffLib/wiki/Types-of-automata#mealy-machines) from informant
+- `rpniMealy` - this one can infer [Mealy machines](../Types-of-automata#mealy-machines) from informant
 
 
 # ostia

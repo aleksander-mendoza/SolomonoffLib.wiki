@@ -19,7 +19,7 @@ f = :<0> [a-z]
 ```
 This produces a transition like below
 
-![f41.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f41.svg)
+![f41.svg](../assets/f41.svg)
 
 Transitions that print `\0` will always reflect the input that they matched. 
 ```
@@ -43,7 +43,7 @@ f = [a-z] :<0>
 ```
 which gives us
 
-![f42.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f42.svg)
+![f42.svg](../assets/f42.svg)
 
 ```
 /eval f 'a'
@@ -81,4 +81,4 @@ It replaces all occurrences of `abc` as `x`. For example
 /eval f jkfrabcafkmrabcfe
 'kfrxafkmrxf'
 ```
-This works, thanks to the higher [weight](/aleksander-mendoza/SolomonoffLib/wiki/Types-of-automata#weighted-finite-state-transducers) `1` attached to the 'more important' alternative.
+This works, thanks to the higher [weight](../Types-of-automata#weighted-finite-state-transducers) `1` attached to the 'more important' alternative.

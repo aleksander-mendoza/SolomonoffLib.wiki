@@ -20,7 +20,7 @@ List of contents:
 This is the simplest model of automaton. They consist of several states, some of which may be accepting.
 Below is an example of such automaton.
 
-![f7.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f7.svg)
+![f7.svg](../assets/f7.svg)
 
 The state with double border is the accepting (also called 'final') state. 
 State 1 has a special incoming transition that seems to be coming out of nowhere. 
@@ -29,7 +29,7 @@ Such states are called initial (Solomonoff only allows for one initial state).
 Automaton accepts a string if it traces a path starting in the initial state and reaching one of
 the accepting states. For example string `a` or `bba` would be accepted, while `b` or `bb` would be rejected.
 
-If you [download](/aleksander-mendoza/SolomonoffLib/wiki/REPL) Solomonoff REPL, you can very easily create such automaton yourself using [AT&T format](/aleksander-mendoza/SolomonoffLib/wiki/REPL#att-format)
+If you [download](../REPL) Solomonoff REPL, you can very easily create such automaton yourself using [AT&T format](../REPL#att-format)
 ```
 f = parseATT!('0 1 a', '0 2 b', '1 1 a', '1 0 b', '2 2 a', '2 0 b', '1   ')
 ``` 
@@ -62,7 +62,7 @@ finite state acceptor like this
 f = parseATT!('0 1 a', '0 2 b', '1 2 a', '1 0 b', '2 2 a', '2 2 b', '1   ')
 ```
 
-![f8.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f8.svg)
+![f8.svg](../assets/f8.svg)
 
 Once you reach state 0 there is no way to escape it. All transitions outgoing from 0 go back to 0. This state is not accepting.
 As a result, once this state is entered, the automaton has no way to ever accept the input, no matter what comes next.
@@ -71,7 +71,7 @@ Such peculiar state is called the 'sink'.
 Because the sink state is so useless, it's often easier to omit it altogether. The automaton below is equivalent to
 the previous one
 
-![f9.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f9.svg)
+![f9.svg](../assets/f9.svg)
 
 except that we omitted the state 0. As you can see, now some of the states do not cover the entire alphabet with their outgoing transitions. The states 3 and 1 are missing `b`, while state 2 is missing `a`.
 
@@ -82,7 +82,7 @@ actually depend on the automaton itself, but rather on the alphabet. For example
 f = parseATT!('0 1 a', '1 0 b', '1   ')
 ```
 
-![f7.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f7.svg)
+![f7.svg](../assets/f7.svg)
 
 isn't partial, because it is missing transitions for `c`? Partiality may change depending on the context of chosen alphabet.
 
@@ -98,7 +98,7 @@ What happens when we allow any number of transitions, even multiple with the sam
 nonfunc f = parseATT!('0 1 a', '0 1 b', '1 1 a', '1 0 b', '0 0 a', '1 1 b', '1   ')
 ```
 
-![f10.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f10.svg)
+![f10.svg](../assets/f10.svg)
 
 Notice that now, there might be more than one path that accepts a given input string. For example input `aaa`
 might be accepted as path `0->1->2->2` or `0->1->1->2` or even `0->2->2->2`. Moreover, the automaton might be 
@@ -135,7 +135,7 @@ It's possible to enhance automata with output. For example consider
 f = parseATT!('0 1 a 0 x', '0 2 b 0 y', '1 2 a 0 x', '1 0 b 0 x', '2 2 a 0 x', '2 2 b 0 y', '1   ', '0   ', '2   ')
 ```
 
-![f11.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f11.svg)
+![f11.svg](../assets/f11.svg)
 
 Each transition of automaton is labelled using two components. The first one is the input symbol, while the second one is
 the output. Note that the input alphabet consists of `a` and `b`, while output alphabet is different and has symbols `x` and `y`.
@@ -155,7 +155,7 @@ accepting and non-accepting states.
 f = parseATT!('0 1 a 0 x', '0 2 b 0 y', '1 2 a 0 x', '1 0 b 0 x', '2 2 a 0 x', '2 2 b 0 y', '1   ')
 ```
 
-![f12.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f12.svg)
+![f12.svg](../assets/f12.svg)
 
 You can visualise Mealy machines yourself by using this command
 ```
@@ -190,7 +190,7 @@ If we allow for transitions that print strings of arbitrary length then we obtai
 f = parseATT!('0 1 a 0 ', '0 2 b 0 yx', '1 1 a 0 xxx', '1 0 b 0 yx', '2 2 a 0 ', '2 0 b 0 ', '1   ')
 ```
 
-![f13.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f13.svg)
+![f13.svg](../assets/f13.svg)
 
 Here are a few examples of accepted inputs and their respective outputs
 
@@ -223,7 +223,7 @@ and instead of using `type=fsa` we put `type=fst`
 
 we obtain the following transducer
 
-![f14.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f14.svg)
+![f14.svg](../assets/f14.svg)
 
 ## Moore machines
 
@@ -234,7 +234,7 @@ Moore machines are similar but they print the output from their states. For exam
 f = parseATT!('0 1 a', '0 2 b', '1 1 a', '1 0 b', '2 2 a', '2 0 b', '1   0 x', '0   0 y', '2   0 x')
 ```
 
-![f15.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f15.svg)
+![f15.svg](../assets/f15.svg)
 
 In order to produce such graph you would need to specify `type=moore`
 
@@ -271,7 +271,7 @@ A mealy machine obtained by conversion from Moore machine would look as follows
 f = parseATT!('0 1 a 0 x', '0 2 b 0 x', '1 1 a 0 x', '1 0 b 0 y', '2 2 a 0 x', '2 0 b 0 y', '0   ','1   ','2   ')
 ```
 
-![f16.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f16.svg)
+![f16.svg](../assets/f16.svg)
 
 Notice that the initial output `y` of state 2 is effectively lost.
 
@@ -298,7 +298,7 @@ output long transitions as well as from its states. This is what's called a subs
 f = parseATT!('0 1 a 0 x', '0 2 b 0 xx', '1 1 a 0 ', '1 0 b 0 x', '2 2 a 0 y', '2 0 b 0 yy', '1   0', '0   0 y', '2   0 x')
 ```
 
-![f17.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f17.svg)
+![f17.svg](../assets/f17.svg)
 
 In order to produce such a graph, you need to specify `type=subfst`.
 
@@ -324,7 +324,7 @@ of one that has non-accepting states
 f = parseATT!('0 1 a 0 x', '0 2 b 0 xx', '1 1 a 0 ', '1 0 b 0 x', '2 2 a 0 y', '2 0 b 0 yy', '0   0 y')
 ```
 
-![f18.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f18.svg)
+![f18.svg](../assets/f18.svg)
 
 A very interesting property of those transducers is that every non-accepting state is just a special case of
 accepting state with a very particular kind of subsequential output.
@@ -333,7 +333,7 @@ accepting state with a very particular kind of subsequential output.
 f = parseATT!('0 1 a 0 x', '0 2 b 0 xx', '1 1 a 0 ', '1 0 b 0 x', '2 2 a 0 y', '2 0 b 0 yy', '1   0 ∅', '0   0 y', '2   0 ∅')
 ```
 
-![f19.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f19.svg)
+![f19.svg](../assets/f19.svg)
 
 ```
 /rand_sample f of_length 2
@@ -381,7 +381,7 @@ and instead of using `type=fsa` we put `type=subfst`
 /vis f file:f.svg type=subfst view=ranged
 ```
 
-![f20.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f20.svg)
+![f20.svg](../assets/f20.svg)
 
 
 ## Nondeterministic transducers
@@ -401,7 +401,7 @@ is take, then the transducer is said to be functional. For example
 nonfunc f = :'x' 'a'|:'y' 'a'
 ```
 
-![f21.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f21.svg)
+![f21.svg](../assets/f21.svg)
 
 is an ambiguous non-functional transducer (there are two accepting paths for `a` and they produce different outputs), whereas this one
 
@@ -409,7 +409,7 @@ is an ambiguous non-functional transducer (there are two accepting paths for `a`
 nonfunc f = :'x' 'a'|:'x' 'a'
 ```
 
-![f22.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f22.svg)
+![f22.svg](../assets/f22.svg)
 
 is ambiguous functional transducer (there are two accepting paths for `a` and they all produce the same output)
 
@@ -453,7 +453,7 @@ To understand how it works in detail it's necessary to look at the structure of 
 f = parseATT!('0 1 a 0 x', '0 2 a 0 y', '1 3 b 1', '2 3 b 2', '3   ')
 ```
 
-![f23.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f23.svg)
+![f23.svg](../assets/f23.svg)
 
 There are two paths accepting `ab`. One of them prints `x` and the other `y`. After reading `a` the
 automaton enters both states 2 and 3 simultaneously. When the subsequent input symbol in read both of those
@@ -463,7 +463,7 @@ moment there is at most one output associated with every state and no two distin
 Weights allow us to prioritise certain transitions over the other. Therefore whenever two states both transition to the same
 third state, only the one transitioning over larger weight "wins". This is best illustrated with the following gif
 
-![f24.gif](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f24.gif)
+![f24.gif](../assets/f24.gif)
 
 To create similar gifs yourself, use the following command
 
@@ -476,7 +476,7 @@ Let's run another experiment and see what happens when the other transition has 
 f = parseATT!('0 1 a 0 x', '0 2 a 0 y', '1 3 b 2', '2 3 b 1', '3   ')
 ```
 
-![f25.gif](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f25.gif)
+![f25.gif](../assets/f25.gif)
 
 The conflicts may also arise when two states simultaneously accept with different outputs.
 In order to resolve such ambiguities, each state itself also has weight. Whenever two states accept
@@ -508,7 +508,7 @@ and instead of using `type=fsa` we put `type=wfsa`
 /vis f file:f.svg type=wfsa view=ranged
 ```
 
-![f26.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f26.svg)
+![f26.svg](../assets/f26.svg)
 
 In fact, any type could be prefixed with `w`, like `wfst`, `wsubfst`, `wmoore` and so on.
 

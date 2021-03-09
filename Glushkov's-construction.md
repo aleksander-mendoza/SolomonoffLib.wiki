@@ -10,7 +10,7 @@ A rigorous presentation can be found in the following papers (which are still wo
 
 ### Try it yourself!
 
-You can easily experiment with Glushkov's construction on your own. [Download](/aleksander-mendoza/SolomonoffLib/wiki/REPL) and run the REPL
+You can easily experiment with Glushkov's construction on your own. [Download](../REPL) and run the REPL
 tool. Then create a simple automaton 
 
 ```
@@ -46,7 +46,7 @@ f = 'a'
 ```
 will result in a very simple automaton
 
-![f1.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f1.svg)
+![f1.svg](../assets/f1.svg)
 
 Solomonoff uses a very efficient data structure to store intermediate results of compilation.
 Each automaton is represented in form of singly-linked graph enhanced with partial edges.
@@ -57,16 +57,16 @@ For example the automaton below has 3, one for each symbol in the range
 f = [abc]
 ```
 
-![f27.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f27.svg)
+![f27.svg](../assets/f27.svg)
 
-Every state may have at most one outgoing partial edge. This edge directly represent the [subsequential](/aleksander-mendoza/SolomonoffLib/wiki/Types-of-automata#subsequential-finite-state-transducers) output
+Every state may have at most one outgoing partial edge. This edge directly represent the [subsequential](../Types-of-automata#subsequential-finite-state-transducers) output
 of the state. For example
 
 ```
 f = [abc]:'x'
 ```
 
-![f28.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f28.svg)
+![f28.svg](../assets/f28.svg)
 
 Here the output `:'x'` represents an outgoing transition that has no target state.
 
@@ -75,8 +75,8 @@ Both kinds of partial transition may have weights and outputs.
 
 An outgoing edge of one graph can be connected to an incoming edge of another.
 Such operation produces a "full" edge, which has both source and target state.
-The [output](/aleksander-mendoza/SolomonoffLib/wiki/Types-of-automata#finite-state-transducers) string of such edge is the concatenation of the output from
-outgoing edge with incoming one. The [weight](/aleksander-mendoza/SolomonoffLib/wiki/Types-of-automata#weighted-finite-state-transducers) of full edge 
+The [output](../Types-of-automata#finite-state-transducers) string of such edge is the concatenation of the output from
+outgoing edge with incoming one. The [weight](../Types-of-automata#weighted-finite-state-transducers) of full edge 
 is the sum of weights of the two partial edges. The input label is
 taken from incoming edge (outgoing edges do not have input labels).
 For example consider the two expressions
@@ -86,31 +86,31 @@ g = 20 :'u' 'a':'x' 10
 ```
 Their respective graphs would look like this
 
-![f29.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f29.svg)
+![f29.svg](../assets/f29.svg)
 
 We could concatenate both of those expressions
 ```
 f = 5 :'v' 'b':'y' 3 20 :'u' 'a':'x' 10 
 ```
 and obtain
-![f30.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f30.svg)
+![f30.svg](../assets/f30.svg)
 
 Notice that the first state is no longer accepting, because it's outgoing edge was connected to the incoming edge
 of the second graph and as a result state 0 lost all it's outgoing edges. Remember that the outgoing edge directly corresponds to
-the states' [subsequential](/aleksander-mendoza/SolomonoffLib/wiki/Types-of-automata#subsequential-finite-state-transducers) output.
+the states' [subsequential](../Types-of-automata#subsequential-finite-state-transducers) output.
 
 Let's see what would happen if the order was changed
 
 ```
 f = 20 :'u' 'a':'x' 10  5 :'v' 'b':'y' 3 
 ```
-![f31.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f31.svg)
+![f31.svg](../assets/f31.svg)
 
 Notice that the numbering of states has changed. That's because the states do not have any numbering assigned to them by default.
 If the topology of graph changes, the numbering might change too. In fact, it's largely unpredictable. The graphs are
 "decentralised". For example look at this graph again
 
-![f29.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f29.svg)
+![f29.svg](../assets/f29.svg)
 
 Is it one graph with two disconnected components? Or perhaps these are two separate graphs? Who's to decide? For this reason
 we say that linked graphs do not have a well defined set of states. 
@@ -124,7 +124,7 @@ f = 5 :'v' 'b':'y' 3 | 20 :'u' 'a':'x' 10
 ```
 we obtain the familiar graph
 
-![f29.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f29.svg)
+![f29.svg](../assets/f29.svg)
 
 but this time Solomonoff holds the two incoming edges in one joint array. As a result this is one graph with two disconnected
 components, rather than two separate graphs. 
@@ -137,7 +137,7 @@ The simplest example would be
 f = :'x'
 ```
 
-![f32.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f32.svg)
+![f32.svg](../assets/f32.svg)
 
 Two epsilon edges can be connected together and the outcome of suh operation is just another epsilon edge.
 For example if we concatenate `:'x'` with `:'y'` we obtain an epsilon edge labelled with `:'xy'`. An even
@@ -147,7 +147,7 @@ more complex example might look like this
 f = 1 :'x' '' 20 :'' :'y' 300
 ```
 
-![f32.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f33.svg)
+![f32.svg](../assets/f33.svg)
 
 The above epsilon edge is a result of concatenating 7 other edges corresponding to respectively `1`, `:'x'`, `''`, `20`, `:''`, `:'y'` and `300`. 
 
@@ -158,14 +158,14 @@ For example take a minute to ponder what happens in the cases below
 f = ('a':'x' 1 | '':'y' 20) :'z' 300 'b'
 ```
 
-![f34.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f34.svg)
+![f34.svg](../assets/f34.svg)
 
 
 ```
 f = 'b' :'z' 300 ('a':'x' 1 | '':'y' 20) 
 ```
 
-![f35.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f35.svg)
+![f35.svg](../assets/f35.svg)
 
 
 The epsilon edge could function either as incoming edge or as outgoing edge depending on whether it's on the left or right side of
@@ -178,7 +178,7 @@ Some operations may also cause the outgoing edges to be connected with the incom
 f = 4000 (1 :'x' 'a' :'y'20 )+ 300
 ```
 
-![f36.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f36.svg)
+![f36.svg](../assets/f36.svg)
 
 The Kleene closure operation `*` works very much like `+` but it additionally introduces an epsilon edge (because empty string may also match the expression) 
 
@@ -186,7 +186,7 @@ The Kleene closure operation `*` works very much like `+` but it additionally in
 f = 4000 (1 :'x' 'a' :'y'20 )* 300
 ```
 
-![f37.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f37.svg)
+![f37.svg](../assets/f37.svg)
 
 The operation `x?` is merely a syntactic sugar for `x | ''`. The three operations of Kleene closure, concatenation and union are the fundamental building blocks of Glushkov's construction. The reader is encouraged to experiment with even more complex examples on their own.
 
@@ -205,7 +205,7 @@ and this time visualise it using
 /vis f file:f.svg type=wsubfst view=ranged
 ```
 
-![f38.svg](/aleksander-mendoza/SolomonoffLib/blob/master/samples/f38.svg)
+![f38.svg](../assets/f38.svg)
 
 You could notice that a new state has appeared that wasn't there before. Indeed, thee incoming partial edges are implicitly assumed to be the
 full edges outgoing from the initial state. Similarly, the unique epsilon edge corresponds to the subsequential output of initial state.
