@@ -1,75 +1,100 @@
 
 You can download compiler with REPL console from our [release page](/aleksander-mendoza/SolomonoffLib/releases).
-Run any jar using the following command
+Use the following command to run it
 
 ```
-java -jar solomonoff.jar
+java -javaagent:solomonoff.jar -jar solomonoff.jar
 ```
+The argument `-javaagent` is optional. It can be omitted but without it, the REPL command `/mem` will not work (details below).
 
-In REPL you can write Solomonoff code
+Once started, the REPL can parse Solomonoff code
 ```
-> x = 'a':'b'
+x = 'a':'b'
 ```
 or evaluate commands
 ```
-> /commandName commandArgs
+/commandName commandArgs
 ```
 To see the list of available commands run
 ```
-> /?
+/?
 ```
-In order to evaluate a transducer type
+REPL comes with syntax-highlighting out of the box.
+
+![./assets/highlighting.png]
+
+It also shows helpful autosuggestions when user hits the tab key. It's an easy way to lookup defined variables, functions or commands.
+
+![./assets/autocompletion.png]
+
+
+
+### Essential commands
+
+In order to evaluate a transducer, type
 ```
-> /eval x 'a'
+/eval x 'a'
 'b'
 ```
-You may load source code from any file using
+Source code may be loaded from any file using
 ```
-> /load path/to/some/file.mealy
+/load path/to/some/file.mealy
 ```
-You can also export any transducer into binary file
+Any transducer `x` can be exported into a binary archive file
 ```
 /export x
 ```
-and then load it later using 
+This will produce `x.star` file. The extension stands for 'Subsequential Transducer ARchive'.
+Star files can be loaded using the following command
 ```
 x = import!('x.star')
 ```
 To see a list of all defined variables type
 ```
-> /ls
+/ls
 [Σ, ∅, ε, x, .]
 ```
-You cannot redeclare variables so if you want change some transducer
-you wight need to first undeclare it using
+Similarly a list of all available lazy pipelines can be obtained with
 ```
-> /unset x
+/pipes
 ```
-and then you are free to declare it again
+Once defined, a variable cannot be redeclared until it's [consumed](./Linear-logic-and-copy-semantics).
+REPL comes with a special command, which allows for cheating this limitation. The `/unset` command removes any variable
 ```
-> x = 'x':'y'
+/unset x
 ```
-If you want to remove all variables then you may type
+or pipeline
 ```
-> /unset_all
+/unset @x
 ```
-You can lookup size of any transducer using
+There is also a command that can clear everything at once
 ```
-> /size x
+/unset_all
 ```
-You may also lookup its memory consumption using
+In order to clear all pipelines it's necessary to add
 ```
-> /mem x
+/unset_all pipelines
 ```
-However, this command only works when you have java agent loaded. You can achieve it be running the compiler with the following command
+Solomonoff's REPL comes with plenty of tools for measuring performance of all expressions.
+To lookup size (measured in the number of states) of any transducer, use
+```
+/size x
+```
+This command may also be used on pipelines
+```
+/size @x
+```
+Because pipeline itself may be composed of multiple automata stacked together, `/size` will print detailed information about
+each component as well as their total sum at the end.
+
+While number of states is very helpful, it's often more practical to measure the exact RAM usage. This can be achieved
+using
+```
+/mem x
+```
+This command only works when java agent is loaded. It requires running the compiler with the `-javaagent` option.
 ```
 java -javaagent:solomonoff.jar  -jar solomonoff.jar
-```
-When you hit tab, then REPL console will display autosuggestions. For example, type `/` and press tab, then you should see
-```
->/
-/?             /eval          /export        /is_det        /ls            /pipes         /run           /unset         /verbose
-/equal         /exit          /exportDOT     /is_func       /load          /mem           /rand_sample   /size          /unset_all     /vis
 ```
 
 
