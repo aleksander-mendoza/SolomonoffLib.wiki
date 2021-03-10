@@ -288,6 +288,12 @@ Moreover the file formats `.svg`, `.png` and `.gif` may fail if graphviz is not 
 [homebrew](https://formulae.brew.sh/formula/graphviz) `brew install graphviz`. Many Linux distros also have their respective packages.
 On Windows it might be necessary to install it manually and then add `dot` to system path (compiler was never tested on Windows).
 
+Aside from choosing file path as `outputFile`, there is one more possibility. By writing `stdout` as in
+```
+/vis transducerName stdout
+```
+the graph of automaton in DOT format will be printed to console. It's then easy to copy it and paste to tools like [graphviz online](https://dreampuf.github.io/GraphvizOnline/)
+
 During visualisation its possible to specify the [type of automaton](./Types-of-automata). For example
 ```
 /vis transducerName outputFile type=fsa
@@ -473,6 +479,6 @@ Mind the space between `/` and `f`! Without it REPL would parse it as command `/
 
 This simple command is handy for writing Solomonoff scripts that don't require user interaction. For example
 ```
-java -javaagent:solomonoff.jar -jar solomonoff.jar repl -e '/ f = 'a' /vis f f.svg'
+java -javaagent:solomonoff.jar -jar solomonoff.jar repl -e '/ f = 'a' /vis f f.svg /exit'
 ```
 would produce picture of automaton and it could be run as a standalone script.
