@@ -32,7 +32,7 @@ struct X{
 ```
 is a type of pairs `X=ℕ⨯ℕ`. The assignment
 ```
-struct X = {3,4};
+struct X x = {3,4};
 ```
 was inspired by mathematical notion of pairs
 ```
