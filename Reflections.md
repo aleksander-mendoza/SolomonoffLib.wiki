@@ -56,6 +56,7 @@ which gives us
 
 The type system is aware of this feature and can (very efficiently) test such reflected ranges. 
 ```
+f = :<0> [a-z] 
 f <: .* && [a-z] // is true
 f <: .* && [a-b] // is false
 f <: .* && 'a'|'b'|...|'z' // is true
