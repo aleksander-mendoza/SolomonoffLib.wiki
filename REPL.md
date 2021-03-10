@@ -18,10 +18,21 @@ List of contents
 - [is_det](#is_det)
 - [exit](#exit)
 - [slash](#slash)
+- [submatch](#submatch)
 
 ### Getting started
 
 You can download compiler with REPL console from our [release page](/aleksander-mendoza/SolomonoffLib/releases).
+Alternatively the code can be cloned directly
+```
+git clone git@github.com:aleksander-mendoza/SolomonoffLib.git
+```
+and the built using
+```
+mvn package
+# resulting jar is stored in cli/target/cli-VERSION-jar-with-dependencies.jar
+```
+
 Use the following command to run the jar
 
 ```
@@ -482,3 +493,57 @@ This simple command is handy for writing Solomonoff scripts that don't require u
 java -javaagent:solomonoff.jar -jar solomonoff.jar repl -e '/ f = 'a' /vis f f.svg /exit'
 ```
 would produce picture of automaton and it could be run as a standalone script.
+
+
+### submatch
+
+```
+>/submatch transducerName groupIndex inputString
+```
+
+This command implements efficient submatch extraction. More details explaining the mechanism of submatch extraction can be found
+[here](./Lazy-operations#submatches). The `groupIndex` is the index of specific subgroup denoted with curly braces like `1{}`, `2{}` etc.
+For example
+
+```
+>f = (. | 1{ '(' 2 (:<0> . )* ')' } 2 )*
+>//the above regular expression detects strings enclosed in brackets (but no nesting is allowed)
+>/submatch f 1 'adefe(hello)kgergk( )regerg(world)fref'
+'hello world'
+```
+The curly braces are a syntactic sugar for printing special markers.
+```
+>/eval f 'adefe(hello)kgergk( )regerg(world)fref'
+<4294967294 104 101 108 108 111 4294967294 4294967294 32 4294967294 4294967294 119 111 114 108 100 4294967294>
+```
+In this case there is only one subgroup, hence there is only one marker `4294967294`. 
+The above output `<4294967294 104 101 108 108 111 4294967294 4294967294 32 4294967294 4294967294 119 111 114 108 100 4294967294>`
+encodes the following string `<4294967294> 'hello' <4294967294> <4294967294> ' ' <4294967294> <4294967294> 'world' <4294967294>`.
+The marker `<4294967294>` works like brackets. What `/submatch` essentially does is finding all strings between those markers.
+For example consider
+```
+>f = (:<0> . | 1{ '(' 2 (:<0> . )* ')' } 2 )*
+>/eval f 'adefe(hello)kgergk( )regerg(world)fref'
+<97 100 101 102 101 4294967294 104 101 108 108 111 4294967294 107 103 101 114 103 107 4294967294 32 4294967294 114 101 103 101 114 103 4294967294 119 111 114 108 100 4294967294 102 114 101 102>
+```
+The returned string is equivalent to 
+```
+'adefe' <4294967294> 'hello' <4294967294> 'kgergk' <4294967294> ' ' <4294967294> 'regerg' <4294967294> 'world' <4294967294> 'fref'
+```
+The first `<4294967294>` should be interpreted like an opening bracket, the next one would be the corresponding closing bracket
+and then the next one would be another opening bracket and so on. All submatches for a particular group are contained inside such brackets.
+The `/submatch` command parses such brackets and collects strings between them. It could be equivalently expressed using manually
+composed submatch extractor
+```
+>f = (:<0> . | 1{ '(' 2 (:<0> . )* ')' } 2 )*
+>extractor = ( . | <4294967294> 2 (:<0> . )* <4294967294> 2 )*
+>@submatcher = f ; extractor
+>/trace @submatcher 'adefe(hello)kgergk( )regerg(world)fref'
+1:14:[<97 100 101 102 101 4294967294 104 101 108 108 111 4294967294 107 103 101 114 103 107 4294967294 32 4294967294 114 101 103 101 114 103 4294967294 119 111 114 108 100 4294967294 102 114 101 102>]
+1:18:['hello world']
+'hello world'
+```
+The only reason why `/submatch` exists as a command is because its implementations is specifically optimised for this task.
+The manually composed submatcher works by first producing the full string with `<4294967294>` and then running it though `extractor`.
+This might be less efficient when the input string has thousands or millions of symbols. By using `/submatch` we can achieve a significant performance boost because it skips the intermediate step of producing annotated string. Instead it only collects the relevant enclosed submatches. The same holds true for `{ 1 -> regex }` notation used by [lazy pipelines](./Lazy-operations#submatches).
+
