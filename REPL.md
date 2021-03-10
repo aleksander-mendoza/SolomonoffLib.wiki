@@ -19,6 +19,7 @@ List of contents
 - [exit](#exit)
 - [slash](#slash)
 - [submatch](#submatch)
+- [submatch_file](#submatch_file)
 
 ### Getting started
 
@@ -546,4 +547,24 @@ composed submatch extractor
 The only reason why `/submatch` exists as a command is because its implementations is specifically optimised for this task.
 The manually composed submatcher works by first producing the full string with `<4294967294>` and then running it though `extractor`.
 This might be less efficient when the input string has thousands or millions of symbols. By using `/submatch` we can achieve a significant performance boost because it skips the intermediate step of producing annotated string. Instead it only collects the relevant enclosed submatches. The same holds true for `{ 1 -> regex }` notation used by [lazy pipelines](./Lazy-operations#submatches).
+
+### submatch_file
+
+```
+/submatch_file transducerName groupIndex filePath
+```
+
+This command works the same way as `/submatch` but instead of taking input string from console, it reads consecutive lines from a given file.
+Every single line is matched against the expression individually. For example
+```
+> f = ( . | 1{ identity![[a-zA-Z] [a-zA-Z0-9]1* '://' <[1-31 33-46 48-1024]>1+('/'<[1-31 33-1024]>1*)2?] } 1)*
+>/submatch_file f 1 howto.txt
+ftp://sunsite.unc.edu/pub/Linux/docs/HOWTO/.
+http://sunsite.unc.edu/mdw/HOWTO/Kernel-HOWTO.html>
+http://www.cs.unc.edu/~martin/3dfx.html
+http://website.lineone.net/~brichardson/linux/4mb_laptops/.
+```
+
+
+
 
