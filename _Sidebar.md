@@ -10,7 +10,7 @@
 6. [Lazy operations](./Lazy-operations)
 6. [Java API](./Java-API)
 7. [REPL](./REPL)
-8. [Kolmogorov](./Kolmogorov)
+8. [Solomonoff vs RE2 and others (benchmarks)](./Solomonoff-vs-RE2-benchmarks)
 9. [Solomonoff vs Thrax](./Solomonoff-vs-Thrax)
     - [Thrax converter](./Solomonoff-vs-Thrax)
     - [Benchmarks](./Solomonoff-vs-Thrax-benchmarks-(large-dictionary))
