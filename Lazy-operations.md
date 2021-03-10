@@ -451,7 +451,6 @@ It's worth pointing out that such implementation is in fact much faster and simp
 existing regular expression engine. Thanks to transducers, Solomonoff is also able to efficiently emulate 
 the behaviour of look-aheads and look-behinds. Thanks to weights it can emulate greedy and non-greedy matches.
 It's possible to directly express `replaceAll` functions and compose them together.
-Solomonoff has the potential of being the fastest regex engine in existence. 
 
 An even more detailed example can be found in [REPL documentation](./REPL#submatch)
  
