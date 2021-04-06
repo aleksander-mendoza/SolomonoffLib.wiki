@@ -54,6 +54,8 @@ In order to open REPL console, it's necessary to specify `repl` at the end of ar
 ```
 java -javaagent:solomonoff.jar -jar solomonoff.jar repl
 ```
+In order to exit, type `/exit` or press `Ctrl+D`.
+
 The `repl` option itself has several possible flags
 ```
 Usage: <main class> repl [--silent] [-b=<backedBy>] [-e=<exec>] [-f=<file>]
@@ -111,7 +113,44 @@ In order to evaluate a transducer, type
 'b'
 ```
 
+It also applies to lazy pipelines
+```
+>@f = 'a':'b'
+>/eval @x 'a'
+'b'
+```
+The input may be provided in form of unicode strings
+```
+>f = <1 2 3> :'a'
+>/eval f <1 2 3>
+'a'
+```
+Alternatively it's possible to read input from console in a continuous fashion
+```
+>g = 'abc':'g'
+>/eval g stdin
+a       <-- type here some input
+null    <-- you will see output in the next line
+ab
+null
+abc
+g
+```
+When you're done, press Ctrl+D to finish reading from console.
+
+One last option is to read input from file
+```
+>g = 'abc':'g'
+>/eval g path/to/some/file
+```
+The output will be printed to console. When writing scripts it might be beneficial to redirect the output somewhere else.
+To achieved this, use
+```
+java -javaagent:solomonoff.jar -jar solomonoff.jar repl -e "/verbose false / f = 'a':'b' /eval f input.txt /exit" > output.txt
+```
+
 ### load
+
 
 Source code may be loaded from any file using
 ```
