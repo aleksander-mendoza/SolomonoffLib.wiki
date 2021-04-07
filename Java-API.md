@@ -123,7 +123,7 @@ Maven
 	<dependency>
 		<groupId>solomonoff</groupId>
 		<artifactId>solomonoff</artifactId>
-		<version>2.7</version>
+		<version>2.8</version>
 	</dependency>
    </dependencies>   
 ```
@@ -137,7 +137,7 @@ Gradle
     }
     
     dependencies {
-        compile group: 'solomonoff', name: 'solomonoff', version:'2.7'
+        compile group: 'solomonoff', name: 'solomonoff', version:'2.8'
         compile group: 'org.antlr', name: 'antlr4-runtime', version:'4.7.1'
     }
 
