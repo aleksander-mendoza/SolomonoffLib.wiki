@@ -3,20 +3,20 @@
     2. [Solomonoff execution time](#2-solomonoff-execution-time)
     3. [Solomonoff size summary](#3-solomonoff-size-summary)
     4. [Solomonoff with dict!() function](#4-solomonoff-with-dict-function)
-    5. [Solomonoff with stringFile!() function](#4-solomonoff-with-stringfile)
+    5. [Solomonoff with stringFile!() function](#5-solomonoff-with-stringfile-function)
     6. [Thrax without StringFile[]](#6-thrax-without-stringfile)
     7. [Thrax with StringFile[]](#7-thrax-with-stringfile)
     8. [Thrax execution time](#8-thrax-execution-time)
-- Second: benchmarks with dictionary wrapped in CDRewrite
-    1. [Thrax with StringFile[] + CDRewrtie + Optimize](#1-thrax-with-stringfile-cdrewrtie-optimize)
-    2. [Thrax execution time](#2-thrax-execution-time)
+- [Second: benchmarks with dictionary wrapped in CDRewrite](#second-benchmarks-with-dictionary-wrapped-in-cdrewrite)
+    1. [Thrax with StringFile[] + CDRewrtie + Optimize](#1-thrax-with-stringfile--cdrewrtie--optimize)
+    2. [Thrax execution time](#2-thrax-executiontime)
     3. [Thrax size](#3-thrax-size)
     4. [Solomonoff + Kleene closure (compilation)](#4-solomonoff-kleene-closure-compilation)
     5. [Solomonoff + Kleene closure (execution time)](#5-solomonoff-kleene-closure-execution-time)
     6. [Solomonoff with stringFile!() + Kleene closure](#6-solomonoff-with-stringfile-kleene-closure)
     7. [Solomonoff + Kleene closure (automaton size)](#7-solomonoff-kleene-closure-automaton-size)
     [Solomonoff vs Thrax RAM usage](#solomonoff-vs-thrax-ram-usage)
-- Third: 
+- [Third: benchmarks with a simple(r) regex but large input](#third-benchmarks-with-a-simpler-regex-but-large-input)
 
 
 ## First: benchmarks with dictionary without CDRewrite
