@@ -1,6 +1,6 @@
 - [First: benchmarks with dictionary without CDRewrite](#first-benchmarks-with-dictionary-without-cdrewrite)
 
-    1. [Solomonoff without dict!() function](#)
+    1. [Solomonoff without dict!() function](#e)
     2. [Solomonoff execution time](#2-solomonoff-execution-time)
     3. [Solomonoff size summary](#3-solomonoff-size-summary)
     4. [Solomonoff with dict!() function](#4-solomonoff-with-dict-function)
