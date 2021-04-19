@@ -2,6 +2,7 @@ List of contents
 
 - [Getting started](#getting-started)
 - [eval](#eval)
+- [eval_file](#eval_file)
 - [load](#load)
 - [export](#export)
 - [ls](#ls)
@@ -147,6 +148,21 @@ The output will be printed to console. When writing scripts it might be benefici
 To achieved this, use
 ```
 java -javaagent:solomonoff.jar -jar solomonoff.jar repl -e "/verbose false / f = 'a':'b' /eval f input.txt /exit" > output.txt
+```
+
+### eval_file
+
+For your convenience Solomonoff comes with a built-in function for evaluating entire files in batches.
+Just type 
+
+```
+>/eval_file x path/to/file.txt
+```
+
+It also works with pipelines
+
+```
+>/eval_file @x path/to/file.txt
 ```
 
 ### load
