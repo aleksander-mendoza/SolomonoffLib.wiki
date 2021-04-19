@@ -1,13 +1,14 @@
+
 - [First: benchmarks with dictionary without CDRewrite](#first-benchmarks-with-dictionary-without-cdrewrite)
 
-    - 1\. [Solomonoff without dict!() function](#e)
-    - 2\. [Solomonoff execution time](#2-solomonoff-execution-time)
-    - 3\. [Solomonoff size summary](#3-solomonoff-size-summary)
-    - 4\. [Solomonoff with dict!() function](#4-solomonoff-with-dict-function)
-    - 5\. [Solomonoff with stringFile!() function](#5-solomonoff-with-stringfile-function)
-    - 6\. [Thrax without StringFile[]](#6-thrax-without-stringfile)
-    - 7\. [Thrax with StringFile[]](#7-thrax-with-stringfile)
-    - 8\. [Thrax execution time](#8-thrax-execution-time)
+     - 1\. [Solomonoff without dict!() function](#e)
+     - 2\. [Solomonoff execution time](#2-solomonoff-execution-time)
+     - 3\. [Solomonoff size summary](#3-solomonoff-size-summary)
+     - 4\. [Solomonoff with dict!() function](#4-solomonoff-with-dict-function)
+     - 5\. [Solomonoff with stringFile!() function](#5-solomonoff-with-stringfile-function)
+     - 6\. [Thrax without StringFile[]](#6-thrax-without-stringfile)
+     - 7\. [Thrax with StringFile[]](#7-thrax-with-stringfile)
+     - 8\. [Thrax execution time](#8-thrax-execution-time)
 
 - [Second: benchmarks with dictionary wrapped in CDRewrite](#second-benchmarks-with-dictionary-wrapped-in-cdrewrite)
 
