@@ -1,3 +1,23 @@
+- First: benchmarks with dictionary without CDRewrite
+    1. Solomonoff without dict!() function
+    2. Solomonoff execution time
+    3. Solomonoff size summary
+    4. Solomonoff with dict!() function
+    5. Solomonoff with stringFile!() function
+    6. Thrax without StringFile[]
+    7. Thrax with StringFile[]
+    8. Thrax execution time
+- Second: benchmarks with dictionary wrapped in CDRewrite
+    1. Thrax with StringFile[] + CDRewrtie + Optimize
+    2. Thrax execution time
+    3. Thrax size
+    4. Solomonoff + Kleene closure (compilation)
+    5. Solomonoff + Kleene closure (execution time)
+    6. Solomonoff with stringFile!() + Kleene closure 
+    7. Solomonoff + Kleene closure (automaton size)
+    Solomonoff vs Thrax RAM usage
+- Third: 
+
 
 ## First: benchmarks with dictionary without CDRewrite
 
