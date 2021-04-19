@@ -1,21 +1,21 @@
-- First: benchmarks with dictionary without CDRewrite
-    1. Solomonoff without dict!() function
-    2. Solomonoff execution time
-    3. Solomonoff size summary
-    4. Solomonoff with dict!() function
-    5. Solomonoff with stringFile!() function
-    6. Thrax without StringFile[]
-    7. Thrax with StringFile[]
-    8. Thrax execution time
+- [First: benchmarks with dictionary without CDRewrite](#first-benchmarks-with-dictionary-without-cdrewrite)
+    1. [Solomonoff without dict!() function](#)
+    2. [Solomonoff execution time](#2-solomonoff-execution-time)
+    3. [Solomonoff size summary](#3-solomonoff-size-summary)
+    4. [Solomonoff with dict!() function](#4-solomonoff-with-dict-function)
+    5. [Solomonoff with stringFile!() function](#4-solomonoff-with-stringfile)
+    6. [Thrax without StringFile[]](#6-thrax-without-stringfile)
+    7. [Thrax with StringFile[]](#7-thrax-with-stringfile)
+    8. [Thrax execution time](#8-thrax-execution-time)
 - Second: benchmarks with dictionary wrapped in CDRewrite
-    1. Thrax with StringFile[] + CDRewrtie + Optimize
-    2. Thrax execution time
-    3. Thrax size
-    4. Solomonoff + Kleene closure (compilation)
-    5. Solomonoff + Kleene closure (execution time)
-    6. Solomonoff with stringFile!() + Kleene closure 
-    7. Solomonoff + Kleene closure (automaton size)
-    Solomonoff vs Thrax RAM usage
+    1. [Thrax with StringFile[] + CDRewrtie + Optimize](#1-thrax-with-stringfile-cdrewrtie-optimize)
+    2. [Thrax execution time](#2-thrax-execution-time)
+    3. [Thrax size](#3-thrax-size)
+    4. [Solomonoff + Kleene closure (compilation)](#4-solomonoff-kleene-closure-compilation)
+    5. [Solomonoff + Kleene closure (execution time)](#5-solomonoff-kleene-closure-execution-time)
+    6. [Solomonoff with stringFile!() + Kleene closure](#6-solomonoff-with-stringfile-kleene-closure)
+    7. [Solomonoff + Kleene closure (automaton size)](#7-solomonoff-kleene-closure-automaton-size)
+    [Solomonoff vs Thrax RAM usage](#solomonoff-vs-thrax-ram-usage)
 - Third: 
 
 
@@ -398,5 +398,22 @@ In Solomonoff it is done using the command
 ```
 /eval_file @r input-text.txt
 ```
+which results in
+```
+Took 7457 milliseconds (966 was consumed by I/O, 6491 was spent on evaluation). Number of lines: 206215
+```
+(remember that due to JIT, the first run is always slower, hence we run the command twice and take the second result)
 
+In Thrax the same can be achieved with
+```
+time cat input-text.txt | thraxrewrite-tester  --rules=r --far=t.far
+```
+which results in 
+```
+real	25m55.602s
+user	24m58.568s
+sys	0m12.393s
+```
+
+Solomonoff is a clear winner by a several magnitudes
 
