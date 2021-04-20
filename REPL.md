@@ -2,7 +2,7 @@ List of contents
 
 - [Getting started](#getting-started)
 - [eval](#eval)
-- [eval_file](#eval_file)
+- [eval_tabular](#eval_tabular)
 - [load](#load)
 - [export](#export)
 - [ls](#ls)
@@ -150,20 +150,17 @@ To achieved this, use
 java -javaagent:solomonoff.jar -jar solomonoff.jar repl -e "/verbose false / f = 'a':'b' /eval f input.txt /exit" > output.txt
 ```
 
-### eval_file
+### eval_tabular
 
-For your convenience Solomonoff comes with a built-in function for evaluating entire files in batches.
-Just type 
-
-```
->/eval_file x path/to/file.txt
-```
-
-It also works with pipelines
+This command works analogically to `/eval`. The only difference is that `/eval` uses hash maps for representing sets of nondeterministic states, whereas `/eval_tabular` uses arrays. It gives performance boost at the expense of RAM usage.
 
 ```
->/eval_file @x path/to/file.txt
+>/eval_tabular 1024 x 'some input'
 ```
+
+The first argument `1024` allows for specifying size of buffer for the output strings. Usually `/eval` would first perform one round of
+backtracking to count the lengths of edge outputs and this way it would know exactly how much to allocate. The it would perform second pass
+of backtracking to fill that array. `/eval_tabular` tries to work as fast is it is only possible and it only performs one pass of backtracking. Hence the user must specify the expected size of output.
 
 ### load
 
