@@ -409,6 +409,13 @@ Took 7457 milliseconds (966 was consumed by I/O, 6491 was spent on evaluation). 
 ```
 (remember that due to JIT, the first run is always slower, hence we run the command twice and take the second result)
 
+If we use `/eval_tabular` this result gets further optimised into
+
+```
+/eval_tabular 65536 @r input-text.txt
+Took 3972 milliseconds (891 was consumed by I/O, 3081 was spent on evaluation). Number of lines: 206215
+```
+
 In Thrax the same can be achieved with
 ```
 time cat input-text.txt | thraxrewrite-tester  --rules=r --far=t.far
