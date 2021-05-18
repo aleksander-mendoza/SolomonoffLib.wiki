@@ -7,6 +7,7 @@
 4. [Linear logic and copy semantics](./Linear-logic-and-copy-semantics)
 5. [Reflection](./Reflections)
 5. [External functions](./External-functions)
+5. [Learning and Inference](./Learning-and-Inference)
 6. [Lazy operations](./Lazy-operations)
 6. [Java API](./Java-API)
 7. [REPL](./REPL)
