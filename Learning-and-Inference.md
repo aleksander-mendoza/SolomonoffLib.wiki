@@ -65,3 +65,17 @@ The `firstBatchCount` tells how much input to load for the first iteration. By d
 used at start (there are 1090 instead of 999 because french number `100` can be written either as `cent` or `un cent`).
 If we had taken `'firstBatchCount':'30'`, then the first iteration would use `30` and then the second one would take `firstBatchCount+batchSize=35`. Third one would be `40`, fourth `45` and so on, until all samples were successfully inferred.  
 
+Here is another example showing compression of first million french numerals
+```
+f = activeLearningFromDataset!('algorithm':'ostia_compress','firstBatchCount':'-1','batchSize':'5','datasetPath':'PRIVATE','arg':'1000000')
+Learning iteration 1 took 37681 miliseconds and used 1190281 examples
+Learning used 1190281 example(s)
+Validated against 0 remaining example(s)
+Total number of examples is 1190281
+Learning used 100.0% of examples
+The model might have a very large generalization error
+You should consider providing more examples
+Took 47187 miliseconds
+>/size f
+294
+```
